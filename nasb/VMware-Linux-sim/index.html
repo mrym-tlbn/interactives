@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شبیه‌ساز واقعی نصب لینوکس دبیان در VMware</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --purple:#6B3FE7;--purple2:#8C6BFF;--ink:#191724;--muted:#6c667e;--line:#e0dbee;
+  --ok:#148a42;--bad:#cf2a2a;--sim:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(circle at 18% 0,#fff,#f3f1fb 45%,#eaf1ff);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif}
+button{cursor:pointer;font-family:inherit}
+#app{max-width:1340px;margin:0 auto;padding:14px}
+
+.home{min-height:calc(100vh - 28px);display:grid;place-items:center}
+.home-card{width:min(1000px,100%);background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:0 30px 80px rgba(46,35,91,.13);overflow:hidden}
+.home-hero{display:grid;grid-template-columns:1.05fr .95fr}
+.home-copy{padding:32px}
+.home-copy h1{margin:0 0 12px;font-size:29px;line-height:1.6}
+.home-copy p{margin:0;color:var(--muted);line-height:2}
+.home-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.mode-btn{text-align:right;border:2px solid var(--line);background:#fff;border-radius:18px;padding:18px;transition:.18s}
+.mode-btn:hover{border-color:var(--purple);transform:translateY(-2px);box-shadow:0 16px 38px rgba(107,63,231,.14)}
+.mode-btn b{display:block;font-size:18px;margin-bottom:6px}
+.mode-btn span{display:block;color:var(--muted);line-height:1.85;font-size:13px}
+.mode-btn i{display:inline-block;font-style:normal;background:var(--purple);color:#fff;border-radius:12px;padding:8px 12px;margin-top:12px;font-weight:800}
+.preview{background:#1d1832;display:grid;place-items:center;padding:24px}
+.mini{width:100%;aspect-ratio:16/10;background:#0f172a;border-radius:14px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.mini-in{height:100%;border-radius:8px;overflow:hidden;background:#f1f1f4;font-family:var(--sim);direction:ltr}
+.mini-bar{height:22px;background:#fff;border-bottom:1px solid #d7d7df;font-size:10px;display:flex;align-items:center;padding:0 7px;color:#333}
+.mini-grid{display:grid;grid-template-columns:34% 66%;height:calc(100% - 22px)}
+.mini-l{background:#fafafa;border-right:1px solid #dedee4}
+.mini-r{background:#1f1024;display:grid;place-items:center;color:#fff;font-size:15px}
+.home-foot{border-top:1px solid var(--line);padding:15px 32px;background:#fbfaff;color:var(--muted);font-size:13px;line-height:2}
+
+.shell-top{background:#fff;border:1px solid var(--line);border-radius:18px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 12px 34px rgba(46,35,91,.07)}
+.shell-top h1{margin:0;font-size:17px}
+.shell-top small{color:var(--muted)}
+.pills{display:flex;gap:7px;flex-wrap:wrap}
+.pill{border-radius:999px;padding:6px 10px;background:#f0ebff;color:#4f31ca;font-size:12px;font-weight:800;white-space:nowrap}
+.pill.gray{background:#f1f1f5;color:#5c586b}
+.pill.ok{background:#eaf8ee;color:#137235}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:13px;margin-top:13px;align-items:start}
+.sim-card{background:#0b1020;border:1px solid #1b2340;border-radius:20px;padding:12px;box-shadow:0 18px 60px rgba(28,21,70,.18);min-width:0}
+.monitor{position:relative;overflow:hidden;border-radius:13px;background:#05070f;height:min(74vh,700px);min-height:560px}
+.side{background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 14px 40px rgba(46,35,91,.07);position:sticky;top:12px}
+.task-box{background:#f2edff;border:1px solid #ded3ff;border-radius:14px;padding:12px;line-height:2;font-weight:800;font-size:14px}
+.teach-box{margin-top:11px;background:#fffaf0;border:1px solid #efdba5;border-radius:14px;padding:12px;line-height:2;color:#4c3a05;font-size:13px}
+.side h3{margin:13px 0 5px;color:var(--purple);font-size:14px}
+.side .muted{color:var(--muted);line-height:2;font-size:13px}
+.progress{height:8px;background:#ebe7f7;border-radius:999px;overflow:hidden;margin:11px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--purple2));transition:.3s}
+.side-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.ui-btn{border:1px solid #bdb8d1;background:#fff;color:#201c2b;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px}
+.ui-btn:hover{background:#f5f1ff}
+.ui-btn.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#15131f;color:#fff;border-radius:13px;padding:11px 16px;z-index:999;box-shadow:0 18px 45px rgba(0,0,0,.3);max-width:92%;font-size:14px}
+.toast.ok{background:#14532d}.toast.bad{background:#7f1d1d}.toast.warn{background:#7c4a03}
+
+.winhost{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px 14px 46px;font-family:var(--sim);direction:ltr;
+  background:radial-gradient(circle at 20% 18%,rgba(255,255,255,.95) 0 9%,transparent 26%),radial-gradient(circle at 80% 78%,rgba(96,84,255,.3) 0 20%,transparent 44%),linear-gradient(135deg,#dbeaff,#f6f4ff 45%,#d2e4ff)}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:40px;background:rgba(248,248,251,.9);border-top:1px solid rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;gap:7px;backdrop-filter:blur(8px)}
+.tb{width:28px;height:28px;border-radius:7px;background:#fff;border:1px solid #dcdbe4;display:grid;place-items:center}
+.vmw{flex:1;min-height:0;display:flex;flex-direction:column;background:#f0f0f3;border:1px solid #9aa0ab;border-radius:8px 8px 6px 6px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.vmw-title{height:32px;background:#fdfdfe;border-bottom:1px solid #dcdde3;display:flex;align-items:center;gap:8px;padding:0 4px 0 10px;font-size:12px;color:#1b2330}
+.vmw-logo{width:17px;height:17px;border-radius:3px;background:linear-gradient(135deg,#3a9ad9,#0a4d86);position:relative}
+.vmw-logo:after{content:"";position:absolute;inset:4px;border:1.5px solid #fff;border-radius:1px}
+.vmw-title b{font-weight:600}
+.wbtns{margin-left:auto;display:flex}
+.wbtn{width:40px;height:32px;display:grid;place-items:center;color:#444;font-size:11px}
+.wbtn:hover{background:#e9e9ef}
+.wbtn.x:hover{background:#e81123;color:#fff}
+.vmw-menu{height:26px;background:#f7f7fa;border-bottom:1px solid #e1e1e8;display:flex;align-items:center;gap:16px;padding:0 10px;font-size:12px;color:#20262f}
+.vmw-tabs{height:30px;background:#eceef2;border-bottom:1px solid #d9dbe2;display:flex;align-items:flex-end;gap:2px;padding:0 6px}
+.vtab{height:25px;padding:0 14px;display:flex;align-items:center;gap:8px;font-size:11.5px;background:#e2e5eb;border:1px solid #cfd3db;border-bottom:0;border-radius:5px 5px 0 0;color:#36404d}
+.vtab.active{background:#fff;color:#11202f;font-weight:600}
+.vmw-tool{height:34px;background:#f4f5f7;border-bottom:1px solid #dfe0e6;display:flex;align-items:center;gap:4px;padding:0 8px}
+.tool{width:30px;height:26px;border:1px solid transparent;border-radius:4px;background:transparent;display:grid;place-items:center;color:#39424f}
+.tool:hover{background:#fff;border-color:#c9ced8}
+.tri{width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:11px solid #16a34a}
+.sep{width:1px;height:18px;background:#d4d7de;margin:0 4px}
+.vmw-body{flex:1;min-height:0;display:grid;grid-template-columns:218px minmax(0,1fr)}
+.lib{background:#f6f6f8;border-right:1px solid #d9dade;padding:8px;font-size:12px;color:#283039;overflow:auto}
+.lib h4{margin:2px 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#6a7280}
+.row{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:5px}
+.row.active{background:#dceaf8;color:#0c4e85;font-weight:600}
+.sq{width:13px;height:13px;border-radius:2px;background:linear-gradient(#6fb0e4,#2f7cbb);border:1px solid #27699f}
+.pane{position:relative;background:#fff;min-width:0;overflow:hidden}
+.vmw-status{height:22px;background:#f2f3f5;border-top:1px solid #dcdde2;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:11px;color:#5a626d}
+
+.vmhome{height:100%;display:grid;place-items:center;padding:20px;overflow:auto}
+.vmhome-in{width:min(560px,100%);text-align:center;color:#2c3340}
+.vmhome-in h2{font-weight:400;font-size:24px;margin:0 0 6px}
+.vmhome-in p{margin:0;color:#6b7280;font-size:12px}
+.vmhome-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.vmact{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #d3d7de;background:#fff;border-radius:5px;padding:12px;font-size:12px;color:#243040;font-family:var(--sim)}
+.vmact:hover{border-color:#3f8ccb;background:#f5fbff}
+.vmico{width:32px;height:32px;border-radius:5px;background:#e6f0fb;color:#0d5c9e;display:grid;place-items:center;font-size:16px;font-weight:700;flex:0 0 auto}
+.summary{padding:20px;height:100%;overflow:auto}
+.summary h2{font-size:22px;font-weight:400;margin:0 0 12px;color:#222b36}
+.sumacts{display:flex;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.linkbtn{display:flex;align-items:center;gap:7px;border:0;background:none;color:#15609f;font-size:12.5px;font-family:var(--sim)}
+.linkbtn:hover{text-decoration:underline}
+.devlist{border:1px solid #dcdfe5;border-radius:4px;max-width:470px;overflow:hidden}
+.devrow{display:grid;grid-template-columns:150px 1fr;font-size:12px;padding:7px 10px;border-bottom:1px solid #eef0f3;color:#2b333d}
+.devrow:last-child{border-bottom:0}
+.devrow b{font-weight:600}
+
+.mlayer{position:absolute;inset:0;background:rgba(15,20,30,.16);display:flex;align-items:center;justify-content:center;padding:8px}
+.dialog{width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;background:#f6f6f8;border:1px solid #9aa0ab;box-shadow:0 20px 50px rgba(0,0,0,.33);font-family:var(--sim)}
+.dlg-title{height:30px;flex:0 0 auto;background:#fff;border-bottom:1px solid #dcdde3;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:600;color:#1c2430}
+.dlg-title .x{margin-left:auto;color:#555}
+.dlg-body{flex:1;min-height:0;display:grid;grid-template-columns:150px minmax(0,1fr)}
+.dlg-left{background:linear-gradient(180deg,#1c6cab,#114a7c);color:#fff;padding:14px 11px;overflow:hidden}
+.dlg-left .brand{font-size:15px;font-weight:700;letter-spacing:.3px;margin-bottom:14px}
+.dlg-left .brand small{display:block;font-size:10px;font-weight:400;opacity:.85}
+.steps{display:grid;gap:6px;font-size:11.5px}
+.steps div{opacity:.62}
+.steps div.active{opacity:1;font-weight:700}
+.dlg-right{background:#fff;padding:16px 18px;overflow:auto}
+.dlg-right h2{margin:0 0 6px;font-size:16px;font-weight:600;color:#1b2330}
+.dlg-right p.hint{margin:0 0 12px;font-size:11.5px;color:#64707f;line-height:1.6}
+.dlg-foot{flex:0 0 auto;height:46px;background:#f1f1f4;border-top:1px solid #dcdde3;display:flex;align-items:center;justify-content:flex-end;gap:7px;padding:0 10px}
+.wb{min-width:74px;height:26px;border:1px solid #adb3bf;background:#fff;border-radius:3px;font-size:12px;color:#121a24;font-family:var(--sim)}
+.wb:hover{background:#eaf4ff;border-color:#5f9fd6}
+.wb.primary{border-color:#2378bf;box-shadow:0 0 0 1px #cfe4f7 inset}
+.wb:disabled{opacity:.45;cursor:not-allowed}
+.frow{margin:9px 0;font-size:12.5px;color:#1f2733}
+.frow label.cap{display:block;margin-bottom:4px}
+.tinput,.sinput{width:100%;height:27px;border:1px solid #a9b0bd;border-radius:2px;background:#fff;padding:3px 7px;font-size:12.5px;font-family:var(--sim)}
+.radio,.check{display:flex;gap:7px;align-items:flex-start;margin:8px 0;font-size:12.5px;color:#1f2733}
+.radio small,.check small{display:block;color:#6b7684;font-size:11px;margin-top:2px;line-height:1.5}
+.rng{display:grid;grid-template-columns:1fr 86px;gap:10px;align-items:center}
+input[type=range]{width:100%}
+
+.setbody{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr)}
+.hwlist{background:#fff;border-right:1px solid #dcdde3;padding:7px;overflow:auto}
+.hw{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:4px;font-size:12px;color:#222b36;width:100%;text-align:left;background:none;border:0;font-family:var(--sim)}
+.hw:hover{background:#f0f4f9}
+.hw.active{background:#d8e9fb;font-weight:600}
+.hwico{width:15px;height:15px;border-radius:3px;background:#cdd6e2;border:1px solid #b3bdcb}
+.setpane{background:#fff;padding:14px;overflow:auto;font-size:12.5px}
+.setpane h3{margin:0 0 10px;font-size:14px;font-weight:600}
+
+.boot{position:absolute;inset:0;background:#000;color:#d6d6d6;font-family:Consolas,"Courier New",monospace;direction:ltr;overflow:hidden}
+.bios{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.bios .big{font-size:30px;letter-spacing:2px;color:#f2f2f2}
+.bios p{color:#9aa0a6;font-size:13px}
+.grub{position:absolute;inset:0;padding:40px 0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gmenu{width:min(700px,88%);border:2px solid #8f9bff;background:#000}
+.ghead{background:#17227a;color:#fff;text-align:center;padding:7px;font-size:13px}
+.gopts{padding:14px 10px}
+.gopt{display:block;width:100%;text-align:left;background:none;border:0;color:#e3e3e3;padding:6px 12px;font-family:inherit;font-size:14px}
+.gopt:hover,.gopt.sel{background:#b7c0ff;color:#000}
+.gfoot{width:min(700px,88%);margin-top:16px;color:#9aa0a6;font-size:12.5px;text-align:center}
+
+.gnome{position:absolute;inset:0;overflow:hidden;direction:ltr;font-family:var(--sim);
+  background:radial-gradient(circle at 24% 26%,#8a3c66 0 12%,transparent 34%),radial-gradient(circle at 74% 70%,#2d5fae 0 9%,transparent 30%),linear-gradient(135deg,#34113a,#1a1030 52%,#0f1726)}
+.gtop{position:absolute;top:0;left:0;right:0;height:28px;background:#101014;color:#eee;display:flex;align-items:center;padding:0 10px;font-size:12px;z-index:5}
+.gtop .acts{background:none;border:0;color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;font-family:var(--sim)}
+.gtop .acts:hover{background:rgba(255,255,255,.14)}
+.gtop .clock{position:absolute;left:50%;transform:translateX(-50%);font-weight:600}
+.gtop .sys{margin-left:auto;background:none;border:0;color:#eee;font-size:12px;padding:3px 8px;border-radius:999px}
+.gtop .sys:hover{background:rgba(255,255,255,.14)}
+.gwrap{position:absolute;inset:28px 0 0;display:flex;align-items:center;justify-content:center;padding:14px;overflow:hidden}
+.gwin{width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;background:#f6f5f8;border-radius:12px;overflow:hidden;box-shadow:0 26px 70px rgba(0,0,0,.5);color:#1d1d20}
+.ghead2{flex:0 0 auto;height:44px;background:linear-gradient(#3b3b3f,#2e2e33);color:#fff;display:flex;align-items:center;justify-content:center;position:relative;font-size:13.5px;font-weight:700}
+.gx{position:absolute;right:9px;width:22px;height:22px;border-radius:50%;background:#4b4b52;color:#fff;border:0;font-size:12px}
+.gbody{flex:1;min-height:0;overflow:auto;padding:22px;text-align:center}
+.gbody h2{margin:0 0 8px;font-size:23px;font-weight:600}
+.gbody p{margin:0;color:#5c5c66;font-size:13px}
+.glist{display:grid;gap:7px;max-width:290px;margin:16px auto;text-align:left}
+.gitem{border:1px solid #d6d6de;background:#fff;border-radius:8px;padding:9px 12px;font-size:13px;width:100%;text-align:left;font-family:var(--sim)}
+.gitem:hover{border-color:#3584e4}
+.gitem.sel{border-color:#3584e4;background:#eaf3ff;font-weight:600}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px;margin:16px auto;max-width:360px;text-align:left}
+.sw{width:48px;height:26px;border-radius:999px;background:#3584e4;border:0;position:relative;flex:0 0 auto}
+.sw:after{content:"";position:absolute;top:2px;left:24px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.18s}
+.sw.off{background:#9a9aa2}
+.sw.off:after{left:2px}
+.gfoot2{flex:0 0 auto;height:52px;border-top:1px solid #dddde3;background:#efeff3;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 13px}
+.gbtn{min-width:76px;height:32px;border:1px solid #c8c8d2;background:#fff;border-radius:7px;font-weight:600;font-size:13px;color:#1d1d20;font-family:var(--sim);padding:0 12px}
+.gbtn.primary{background:#3584e4;border-color:#3584e4;color:#fff}
+.gbtn:disabled{opacity:.5}
+.dicon{position:absolute;top:44px;left:26px;color:#fff;text-align:center;font-size:11.5px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.dicon .b{width:50px;height:50px;border-radius:11px;background:#f0f0f2;color:#222;display:grid;place-items:center;font-size:23px;margin:0 auto 5px}
+.dock{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;height:58px;background:rgba(26,26,30,.72);border:1px solid rgba(255,255,255,.14);border-radius:17px;display:flex;align-items:center;gap:9px;padding:0 11px;backdrop-filter:blur(10px);z-index:4}
+.dock button,.dock div{width:42px;height:42px;border-radius:11px;background:#f3f3f5;border:0;display:grid;place-items:center;font-size:19px;color:#222}
+.apps{position:absolute;inset:28px 0 0;background:rgba(10,8,16,.55);backdrop-filter:blur(9px);display:grid;place-items:center;z-index:6;padding:14px;overflow:auto}
+.appsgrid{width:min(620px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:20px 14px}
+.appi{background:none;border:0;color:#fff;font-size:11.5px;text-align:center;font-family:var(--sim)}
+.appi .s{width:54px;height:54px;border-radius:14px;background:#f4f4f6;color:#222;display:grid;place-items:center;font-size:24px;margin:0 auto 6px;box-shadow:0 5px 14px rgba(0,0,0,.3)}
+.appi:hover .s{outline:2px solid #fff}
+.pmenu{position:absolute;top:34px;right:14px;width:290px;background:#2d2d33;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:12px;overflow:hidden;z-index:7;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.pitem{display:flex;justify-content:space-between;width:100%;background:none;border:0;color:#fff;padding:12px 14px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;font-family:var(--sim)}
+.pitem:hover{background:rgba(255,255,255,.1)}
+
+.cal{width:min(860px,100%);max-height:100%;display:grid;grid-template-columns:190px minmax(0,1fr);background:#fff;border-radius:11px;overflow:hidden;box-shadow:0 26px 70px rgba(0,0,0,.5)}
+.calside{background:#2b3442;color:#ced7e3;padding:16px 0;overflow:auto}
+.calbrand{padding:0 16px 14px;color:#fff;font-weight:700;font-size:16px}
+.calstep{padding:8px 16px;font-size:12.5px;display:flex;gap:7px}
+.calstep.active{background:#3584e4;color:#fff;font-weight:600}
+.calstep.done{color:#8fe3ad}
+.calmain{display:grid;grid-template-rows:42px minmax(0,1fr) 54px;min-width:0;min-height:0}
+.caltitle{border-bottom:1px solid #e3e4e9;display:flex;align-items:center;padding:0 16px;font-weight:700;font-size:13px;color:#222}
+.calbody{overflow:auto;padding:18px;direction:ltr;font-family:var(--sim)}
+.calbody h2{margin:0 0 6px;font-size:21px;font-weight:500;color:#1e2733}
+.calbody p{margin:0 0 14px;font-size:12.5px;color:#5c6672;line-height:1.6}
+.calfoot{border-top:1px solid #e3e4e9;background:#f7f7fa;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 13px}
+.mapbox{height:220px;border-radius:10px;border:1px solid #9fc0e6;background:linear-gradient(#ddf1ff,#bbdfff);position:relative;overflow:hidden}
+.land{position:absolute;background:#a7d59b;border-radius:48% 52% 38% 62%}
+.city{position:absolute;transform:translate(-50%,-50%);background:#fff;border:1px solid #4b5563;border-radius:999px;padding:3px 8px;font-size:11px;color:#1f2937;font-family:var(--sim)}
+.city:hover,.city.sel{background:#3584e4;color:#fff;border-color:#3584e4}
+.diskcard{display:flex;gap:11px;align-items:center;border:1px solid #d7dae1;border-radius:9px;padding:11px;margin-bottom:11px;font-size:12.5px;color:#222b36}
+.diskico{width:42px;height:42px;border-radius:8px;background:linear-gradient(#eef2f8,#ccd6e5);border:1px solid #b7c1d0}
+.bar{margin-top:22px;height:18px;background:#e9ebf0;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3584e4,#22c55e);transition:width .3s}
+
+.login{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-family:var(--sim);
+  background:radial-gradient(circle at 30% 24%,#7d4461 0 12%,transparent 36%),linear-gradient(135deg,#22102c,#101624)}
+.lbox{width:min(330px,88%);background:rgba(30,30,36,.86);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:24px;text-align:center;backdrop-filter:blur(10px)}
+.avatar{width:76px;height:76px;border-radius:50%;background:#dcdce2;color:#333;display:grid;place-items:center;font-size:32px;margin:0 auto 10px}
+.lbox input{width:100%;height:36px;margin-top:12px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:#fff;padding:0 11px;font-family:var(--sim)}
+.lbox input::placeholder{color:#c8c8d2}
+
+.final{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:13px;box-shadow:0 14px 40px rgba(46,35,91,.07)}
+.scorebig{font-size:54px;font-weight:800;color:var(--purple);line-height:1}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+th,td{border:1px solid var(--line);padding:8px;text-align:center}
+th{background:#f3efff}
+@media(max-width:1060px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static}
+  .home-hero{grid-template-columns:1fr}
+  .preview{display:none}
+}
+@media(max-width:720px){
+  #app{padding:9px}
+  .home-actions{grid-template-columns:1fr}
+  .monitor{height:auto;min-height:540px}
+  .winhost{padding:8px 8px 42px}
+  .vmw-body{grid-template-columns:110px minmax(0,1fr)}
+  .vmw-menu,.vmw-tabs{display:none}
+  .vmhome-grid{grid-template-columns:1fr}
+  .dlg-body{grid-template-columns:1fr}
+  .dlg-left{display:none}
+  .setbody{grid-template-columns:120px 1fr}
+  .cal{grid-template-columns:1fr}
+  .calside{display:none}
+  .appsgrid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ================= مراحل ================= */
+var steps=[
+{key:'home',stage:0,title:'صفحه اصلی VMware Workstation',task:'در صفحه Home برنامه، گزینه Create a New Virtual Machine را بزن.',teach:'در نصب واقعی ابتدا VMware Workstation باز می‌شود و از صفحه Home یا منوی File گزینه Create a New Virtual Machine انتخاب می‌شود.',screen:'vmHome',answer:'Create a New Virtual Machine'},
+{key:'config',stage:0,title:'New Virtual Machine Wizard',wtitle:'Welcome to the New Virtual Machine Wizard',task:'حالت Custom (advanced) را انتخاب کن و Next را بزن.',teach:'حالت Typical سریع است اما مراحل را نشان نمی‌دهد. حالت Custom همه تنظیمات مثل پردازنده، رم، شبکه و دیسک را مرحله‌به‌مرحله می‌پرسد.',screen:'wizard',fields:[{type:'radio',name:'mode',opts:[['typical','Typical (recommended)','Create a virtual machine in a few easy steps.'],['custom','Custom (advanced)','Choose hardware compatibility and advanced options.']]}],answer:{mode:'custom'},hintText:'Custom (advanced)'},
+{key:'compat',stage:1,title:'Hardware Compatibility',wtitle:'Choose the Virtual Machine Hardware Compatibility',task:'بالاترین سازگاری سخت‌افزاری موجود را انتخاب کن.',teach:'اگر قرار نیست پروژه به نسخه قدیمی‌تر VMware منتقل شود، بالاترین نسخه سازگاری انتخاب می‌شود تا امکانات بیشتری در دسترس باشد.',screen:'wizard',fields:[{type:'select',name:'compat',label:'Hardware compatibility',opts:['Workstation 12.x','Workstation 15.x','Workstation 17.x']}],answer:{compat:'Workstation 17.x'},hintText:'Workstation 17.x'},
+{key:'media',stage:2,title:'Guest Operating System Installation',wtitle:'Guest Operating System Installation',task:'گزینه I will install the operating system later را انتخاب کن.',teach:'اگر همین‌جا ISO معرفی شود، VMware ممکن است Easy Install را فعال کند و مراحل واقعی نصب را رد کند.',screen:'wizard',fields:[{type:'radio',name:'media',opts:[['disc','Installer disc','Use a physical CD/DVD drive.'],['iso','Installer disc image file (iso)','Easy Install may be used.'],['later','I will install the operating system later','The virtual machine will be created with a blank hard disk.']]}],answer:{media:'later'},hintText:'I will install the operating system later'},
+{key:'guest',stage:2,title:'Select a Guest Operating System',wtitle:'Select a Guest Operating System',task:'خانواده Linux و نسخه Debian 12.x 64-bit را انتخاب کن.',teach:'این انتخاب نصب انجام نمی‌دهد، فقط به VMware می‌گوید چه سیستم‌عاملی قرار است نصب شود تا تنظیمات مناسب پیشنهاد دهد.',screen:'wizard',fields:[{type:'select',name:'family',label:'Guest operating system',opts:['Microsoft Windows','Linux','Other']},{type:'select',name:'version',label:'Version',opts:['Debian 11.x','Debian 12.x','Debian 12.x 64-bit','Ubuntu 64-bit']}],answer:{family:'Linux',version:'Debian 12.x 64-bit'},hintText:'Linux  /  Debian 12.x 64-bit'},
+{key:'name',stage:3,title:'Name the Virtual Machine',wtitle:'Name the Virtual Machine',task:'نام Debian12-Lab و مسیر ذخیره را تأیید کن و Next را بزن.',teach:'همه فایل‌های ماشین مجازی، از جمله فایل هارد مجازی، در همین پوشه ذخیره می‌شوند.',screen:'wizard',fields:[{type:'text',name:'vmname',label:'Virtual machine name',value:'Debian12-Lab'},{type:'text',name:'loc',label:'Location',value:'D:\\VMs\\Debian12-Lab'}],answer:{vmname:'Debian12-Lab',loc:'D:\\VMs\\Debian12-Lab'},hintText:'Debian12-Lab  /  D:\\VMs\\Debian12-Lab'},
+{key:'cpu',stage:4,title:'Processor Configuration',wtitle:'Processor Configuration',task:'تعداد پردازنده و هسته را روی ۱ بگذار.',teach:'برای این تمرین ۱ پردازنده و ۱ هسته کافی است. انتخاب بیش از توان سیستم واقعی باعث کندی یا خطای VMware می‌شود.',screen:'wizard',fields:[{type:'select',name:'processors',label:'Number of processors',opts:['2','1','4']},{type:'select',name:'cores',label:'Number of cores per processor',opts:['2','1','4']}],answer:{processors:'1',cores:'1'},hintText:'Processors = 1  /  Cores = 1'},
+{key:'memory',stage:5,title:'Memory for the Virtual Machine',wtitle:'Memory for the Virtual Machine',task:'حافظه ماشین مجازی را روی ۲۰۴۸ مگابایت تنظیم کن.',teach:'برای Debian Live با محیط گرافیکی GNOME، ۲ گیگابایت رم انتخاب مناسبی است.',screen:'wizard',fields:[{type:'range',name:'memory',label:'Memory for this virtual machine',min:512,max:4096,step:256,value:1024,unit:'MB'}],answer:{memory:'2048'},hintText:'2048 MB'},
+{key:'network',stage:6,title:'Network Type',wtitle:'Network Type',task:'گزینه NAT را انتخاب کن.',teach:'NAT از اینترنت رایانه میزبان استفاده می‌کند ولی ماشین مجازی مثل Bridged در شبکه کارگاه دیده نمی‌شود.',screen:'wizard',fields:[{type:'radio',name:'network',opts:[['bridged','Use bridged networking','Connect directly to the physical network.'],['nat','Use network address translation (NAT)','Share the host computer IP address.'],['hostonly','Use host-only networking','Private network shared with the host.'],['none','Do not use a network connection','No network adapter.']]}],answer:{network:'nat'},hintText:'Use network address translation (NAT)'},
+{key:'io',stage:7,title:'Select I/O Controller Types',wtitle:'Select I/O Controller Types',task:'کنترلر پیشنهادی LSI Logic را انتخاب کن.',teach:'برای دبیان، گزینه پیش‌فرض و پیشنهادی VMware کافی است.',screen:'wizard',fields:[{type:'radio',name:'io',opts:[['bus','BusLogic','Not available for 64-bit guests.'],['lsi','LSI Logic (Recommended)','Recommended for this guest operating system.'],['sas','LSI Logic SAS','Advanced SCSI controller.']]}],answer:{io:'lsi'},hintText:'LSI Logic (Recommended)'},
+{key:'disktype',stage:7,title:'Select a Disk Type',wtitle:'Select a Disk Type',task:'نوع دیسک SCSI (Recommended) را انتخاب کن.',teach:'برای سیستم‌عامل‌های جدید SCSI مناسب است. IDE بیشتر برای سیستم‌عامل‌های بسیار قدیمی کاربرد دارد.',screen:'wizard',fields:[{type:'radio',name:'disktype',opts:[['ide','IDE','Older virtual disk type.'],['sata','SATA','SATA virtual disk.'],['scsi','SCSI (Recommended)','Recommended for Debian 12.'],['nvme','NVMe','Fast virtual disk type.']]}],answer:{disktype:'scsi'},hintText:'SCSI (Recommended)'},
+{key:'newdisk',stage:7,title:'Select a Disk',wtitle:'Select a Disk',task:'گزینه Create a new virtual disk را انتخاب کن.',teach:'گزینه Use a physical disk به هارد واقعی دسترسی می‌گیرد و خطرناک است. در آموزش همیشه دیسک مجازی جدید می‌سازیم.',screen:'wizard',fields:[{type:'radio',name:'disk',opts:[['new','Create a new virtual disk','Create a new virtual disk file.'],['existing','Use an existing virtual disk','Reuse a previously created disk.'],['physical','Use a physical disk (advanced)','Direct access to a real disk.']]}],answer:{disk:'new'},hintText:'Create a new virtual disk'},
+{key:'capacity',stage:7,title:'Specify Disk Capacity',wtitle:'Specify Disk Capacity',task:'ظرفیت ۲۰ گیگابایت، خاموش بودن Allocate و انتخاب Split را تنظیم کن.',teach:'با خاموش بودن Allocate all disk space now فضای هارد به‌تدریج اشغال می‌شود و Split کردن دیسک، جابه‌جایی ماشین مجازی روی فلش‌های FAT32 را آسان می‌کند.',screen:'wizard',fields:[{type:'range',name:'size',label:'Maximum disk size',min:8,max:80,step:2,value:8,unit:'GB'},{type:'check',name:'allocate',label:'Allocate all disk space now',checked:true},{type:'radio',name:'split',opts:[['single','Store virtual disk as a single file','One large vmdk file.'],['multi','Split virtual disk into multiple files','Easier to move to another computer.']]},{type:'text',name:'diskfile',label:'Disk file',value:'Debian12-Lab.vmdk'}],answer:{size:'20',allocate:false,split:'multi',diskfile:'Debian12-Lab.vmdk'},hintText:'20 GB  /  Allocate خاموش  /  Split virtual disk into multiple files'},
+{key:'finish',stage:8,title:'Ready to Create Virtual Machine',task:'خلاصه تنظیمات را ببین و Finish را بزن.',teach:'ماشین مجازی ساخته می‌شود اما هنوز فایل ISO به آن وصل نشده است.',screen:'finishWizard',answer:'Finish'},
+{key:'settingsOpen',stage:8,title:'Virtual Machine Settings',task:'روی Edit virtual machine settings کلیک کن.',teach:'برای وصل کردن ISO باید وارد تنظیمات سخت‌افزاری ماشین مجازی شویم.',screen:'summaryEdit',answer:'Edit virtual machine settings'},
+{key:'iso',stage:8,title:'CD/DVD (SATA)',task:'از فهرست سخت‌افزار CD/DVD را انتخاب کن، Use ISO image file را بزن و فایل debian-live را انتخاب کن، سپس OK.',teach:'با این کار ماشین مجازی هنگام روشن شدن از روی ISO زنده دبیان بوت می‌شود.',screen:'settings',answer:'CD/DVD (SATA) → Use ISO image file → debian-live-12.9.0-amd64-gnome.iso → OK'},
+{key:'power',stage:8,title:'Power On',task:'ماشین مجازی را با Power on this virtual machine روشن کن.',teach:'اکنون ماشین از روی ISO بوت می‌شود و منوی راه‌اندازی دبیان ظاهر می‌شود.',screen:'summaryPower',answer:'Power on this virtual machine'},
+{key:'boot',stage:8,title:'Debian Live Boot Menu',task:'گزینه Live system (amd64) را انتخاب کن.',teach:'نسخه Live بدون نصب اجرا می‌شود و برای تست سخت‌افزار، عیب‌یابی و شروع نصب گرافیکی مناسب است. برای بیرون آوردن ماوس از ماشین مجازی Ctrl+Alt را بزن.',screen:'boot',answer:'Live system (amd64)'},
+{key:'w-lang',title:'Welcome to Debian',task:'زبان English را انتخاب کن و Next را بزن.',teach:'زبان پیش‌فرض پذیرفته می‌شود تا مراحل با تصاویر کتاب هماهنگ بماند.',screen:'welcome',sub:'lang',answer:'English',def:'English',msg:'برای هماهنگی با کتاب، English را انتخاب کن.'},
+{key:'w-privacy',title:'Privacy',task:'کلید Location Services را خاموش کن و Next را بزن.',teach:'در صورت عدم نیاز، خاموش کردن خدمات مکان‌یابی توصیه می‌شود.',screen:'welcome',sub:'privacy',answer:'Location Services = Off'},
+{key:'w-accounts',title:'Online Accounts',task:'با زدن Skip از اتصال حساب آنلاین صرف‌نظر کن.',teach:'در محیط زنده نیازی به اتصال حساب Google یا Microsoft نیست.',screen:'welcome',sub:'accounts',answer:'Skip'},
+{key:'w-done',title:'Ready to Go',task:'دکمه Start Using Debian GNU/Linux را بزن.',teach:'با این کار وارد میزکار GNOME نسخه زنده می‌شوی.',screen:'welcome',sub:'done',answer:'Start Using Debian GNU/Linux'},
+{key:'desktop',title:'Debian GNOME Desktop',task:'از Activities (بالا سمت چپ) یا آیکن برنامه‌ها در Dock، برنامه Install Debian را اجرا کن.',teach:'در GNOME با Activities یا کلید ویندوز فهرست برنامه‌ها باز می‌شود و نصب‌کننده از آنجا اجرا می‌شود.',screen:'desktop',answer:'Activities → Install Debian'},
+{key:'cal-welcome',title:'Install Debian - Welcome',task:'زبان English را انتخاب و Next را بزن.',teach:'نصب‌کننده گرافیکی دبیان مرحله‌به‌مرحله زبان، منطقه، صفحه‌کلید، دیسک و کاربر را می‌پرسد.',screen:'cal',cal:'welcome',answer:'English',def:'English',msg:'برای هماهنگی با تمرین کتاب، English را انتخاب کن.'},
+{key:'cal-location',title:'Install Debian - Location',task:'روی نقشه Tehran را انتخاب کن و Next را بزن.',teach:'با انتخاب تهران منطقه زمانی Asia/Tehran تنظیم می‌شود.',screen:'cal',cal:'location',answer:'Tehran',def:'',msg:'تهران را روی نقشه انتخاب کن.'},
+{key:'cal-keyboard',title:'Install Debian - Keyboard',task:'چیدمان English (US) را انتخاب و Next را بزن.',teach:'صفحه‌کلید فارسی را می‌توان پس از نصب اضافه کرد.',screen:'cal',cal:'keyboard',answer:'English (US)',def:'English (US)',msg:'طبق تمرین، صفحه‌کلید English (US) را انتخاب کن.'},
+{key:'cal-partition',title:'Install Debian - Partitions',task:'گزینه Erase disk را انتخاب و Next را بزن.',teach:'چون دیسک مجازی است، پاک شدن آن خطری برای رایانه واقعی ندارد. در نصب واقعی باید قبلش پشتیبان گرفت.',screen:'cal',cal:'partition',answer:'Erase disk',def:'',msg:'در این تمرین گزینه Erase disk درست است.'},
+{key:'cal-users',title:'Install Debian - Users',task:'نام کاربری user1، نام رایانه debian-vm و رمزی با حداقل ۸ نویسه شامل حرف و عدد وارد کن.',teach:'نام user1 برای هماهنگی با تمرین‌های بعدی کتاب استفاده می‌شود و رمز باید به خاطر سپرده شود.',screen:'cal',cal:'users',answer:'user1  /  debian-vm  /  Debian@2026'},
+{key:'cal-summary',title:'Install Debian - Summary',task:'خلاصه را تأیید و دکمه Install را بزن.',teach:'پس از این مرحله فایل‌های دبیان روی هارد مجازی کپی می‌شوند.',screen:'cal',cal:'summary',answer:'Install'},
+{key:'installing',title:'Installing Debian',task:'منتظر بمان تا نصب کامل شود.',teach:'در نصب واقعی این مرحله معمولاً ۱۰ تا ۳۰ دقیقه طول می‌کشد.',screen:'installing',answer:'صبر کن'},
+{key:'cal-finished',title:'Installation Complete',task:'دکمه Done را بزن تا سیستم راه‌اندازی مجدد شود.',teach:'بعد از راه‌اندازی مجدد، سیستم از هارد مجازی بالا می‌آید نه از ISO.',screen:'cal',cal:'finished',answer:'Done'},
+{key:'login',title:'Debian Login',task:'با کاربر user1 و همان رمزی که ساختی وارد شو.',teach:'اگر رمز درست باشد وارد دبیان نصب‌شده می‌شوی.',screen:'login',answer:'رمزی که در مرحله Users وارد کردی'},
+{key:'shutdown',title:'Shut Down Debian',task:'از منوی بالا سمت راست، Power Off / Log Out را بزن تا سیستم درست خاموش شود.',teach:'VMware → Power Off مانند قطع برق است. روش درست، خاموش کردن از داخل خود دبیان است.',screen:'shutdown',answer:'منوی بالا سمت راست → Power Off / Log Out'}
+];
+var wizNames=['Configuration','Hardware','Guest OS','Name','CPU','Memory','Network','Disk','Finish'];
+var calNames=['Welcome','Location','Keyboard','Partitions','Users','Summary','Finish'];
+
+/* ================= وضعیت ================= */
+var S={mode:null,i:0,tries:0,mistakes:0,points:0,log:[],pass:'Debian@2026',isoAttached:false,busy:false};
+var UI={};
+var app=document.getElementById('app');
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]})}
+function toast(m,t){var d=document.createElement('div');d.className='toast '+(t||'');d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},2300)}
+function cur(){return steps[S.i]}
+function resetUI(){if(UI.timer)clearInterval(UI.timer);UI={bootReady:false,locationOn:true,appsOpen:false,powerOpen:false,hw:'Memory',isoPick:'',conn:'',installPct:0,timer:null,sel:null};}
+resetUI();
+
+/* ================= جریان کار ================= */
+function home(){
+  resetUI();S.mode=null;S.busy=false;
+  app.innerHTML=
+  '<div class="home"><div class="home-card"><div class="home-hero">'+
+  '<div class="home-copy"><h1>شبیه‌ساز واقعی نصب لینوکس دبیان در VMware</h1>'+
+  '<p>دانش‌آموز دقیقاً مثل محیط واقعی، ماشین مجازی می‌سازد، سخت‌افزار مجازی را تنظیم می‌کند، فایل ISO را وصل می‌کند، Debian Live را بوت می‌کند و دبیان را با نصب‌کننده گرافیکی روی هارد مجازی نصب می‌کند.</p>'+
+  '<div class="home-actions">'+
+  '<button class="mode-btn" onclick="startMode(\'learn\')"><b>حالت آموزشی</b><span>هدف هر مرحله، توضیح آموزشی و راهنمای پاسخ نمایش داده می‌شود.</span><i>شروع آموزش</i></button>'+
+  '<button class="mode-btn" onclick="startMode(\'practice\')"><b>حالت تمرینی</b><span>بدون راهنما؛ خطاها شمرده می‌شود و در پایان نمره از ۲۰ داده می‌شود.</span><i>شروع تمرین</i></button>'+
+  '</div></div>'+
+  '<div class="preview"><div class="mini"><div class="mini-in"><div class="mini-bar">VMware Workstation Pro — Debian12-Lab</div><div class="mini-grid"><div class="mini-l"></div><div class="mini-r">Debian Live</div></div></div></div></div>'+
+  '</div><div class="home-foot">۳۳ مرحله: از صفحه Home برنامه VMware تا ورود به دبیان نصب‌شده و خاموش کردن صحیح سیستم. فایل را با پسوند html ذخیره کنید و در مرورگر Chrome یا Edge باز کنید.</div></div></div>';
+}
+
+function startMode(m){
+  S={mode:m,i:0,tries:0,mistakes:0,points:0,log:[],pass:'Debian@2026',isoAttached:false,busy:false};
+  resetUI();render();
+}
+function restart(){if(confirm('شبیه‌ساز از ابتدا شروع شود؟'))home();}
+function showAnswer(){
+  var s=cur();
+  toast('پاسخ: '+(s.hintText||s.answer),'warn');
+}
+
+function ok(){
+  if(S.busy)return;
+  S.busy=true;
+  var add=Math.max(.25,1-S.tries*.25);
+  S.points+=add;
+  S.log.push({t:cur().title,m:S.tries,s:add});
+  if(cur().key==='iso')S.isoAttached=true;
+  S.tries=0;S.i++;resetUI();
+  toast('درست است. مرحله بعد باز شد.','ok');
+  setTimeout(function(){S.busy=false;render()},380);
+}
+function bad(msg){
+  if(S.busy)return;
+  S.tries++;S.mistakes++;
+  toast(S.mode==='learn'?(msg||'این انتخاب درست نیست.'):'اشتباه است. دوباره تلاش کن.','bad');
+  var top=document.querySelector('.pill.gray');if(top)top.textContent='خطا: '+S.mistakes;
+}
+function judge(cond,msg){if(cond)ok();else bad(msg);}
+function pickSel(v){UI.sel=v;render();}
+function submitSel(){var s=cur();var v=UI.sel||s.def||'';judge(v===s.answer,s.msg);}
+
+function gradeNow(){return Math.max(0,20-S.mistakes*0.6);}
+
+function render(){
+  if(!S.mode){home();return}
+  if(S.i>=steps.length){finish();return}
+  var s=cur(),pct=Math.round(S.i/steps.length*100);
+  var grade=S.mode==='practice'?gradeNow().toFixed(1):'آموزشی';
+  app.innerHTML=
+  '<div class="shell-top"><div><h1>'+esc(s.title)+'</h1><small>مرحله '+(S.i+1)+' از '+steps.length+' · '+(S.mode==='learn'?'حالت آموزشی':'حالت تمرینی')+'</small></div>'+
+  '<div class="pills"><span class="pill">پیشرفت '+pct+'٪</span><span class="pill gray">خطا: '+S.mistakes+'</span><span class="pill ok">نمره: '+grade+'</span></div></div>'+
+  '<div class="layout"><div class="sim-card"><div class="monitor" id="monitor">'+screen(s)+'</div></div>'+
+  '<aside class="side"><div class="task-box">'+esc(s.task)+'</div><div class="progress"><i style="width:'+pct+'%"></i></div>'+
+  (S.mode==='learn'?'<div class="teach-box">'+esc(s.teach)+'</div>':'<div class="muted">در حالت تمرینی راهنما نمایش داده نمی‌شود. مثل محیط واقعی تصمیم بگیر.</div>')+
+  '<h3>کنترل شبیه‌ساز</h3><div class="muted">دکمه‌های Next، OK، Finish و Install مثل محیط واقعی داخل پنجره هستند. کلید Enter هم دکمه اصلی پنجره را می‌زند.</div>'+
+  '<div class="side-actions"><button class="ui-btn" onclick="restart()">شروع دوباره</button>'+(S.mode==='learn'?'<button class="ui-btn primary" onclick="showAnswer()">نمایش راهنمای پاسخ</button>':'')+'</div></aside></div>';
+  if(s.screen==='boot'&&!UI.bootReady){setTimeout(function(){if(S.mode&&cur()&&cur().screen==='boot'&&!UI.bootReady){UI.bootReady=true;render()}},1500)}
+  if(s.screen==='installing'&&!UI.timer)runInstall();
+}
+
+/* ================= صفحه‌ها ================= */
+function screen(s){
+  switch(s.screen){
+    case 'boot':return bootScreen();
+    case 'welcome':return welcomeScreen(s);
+    case 'desktop':return desktopScreen();
+    case 'cal':return calScreen(s);
+    case 'installing':return installScreen();
+    case 'login':return loginScreen();
+    case 'shutdown':return shutdownScreen();
+    default:return hostScreen(s);
+  }
+}
+function hostScreen(s){
+  var isHome=s.screen==='vmHome';
+  return '<div class="winhost"><div class="vmw">'+
+  '<div class="vmw-title"><span class="vmw-logo"></span><b>'+(isHome?'Home':'Debian12-Lab')+' - VMware Workstation 17 Pro</b><span class="wbtns"><span class="wbtn">&#8212;</span><span class="wbtn">&#9633;</span><span class="wbtn x">&#10005;</span></span></div>'+
+  '<div class="vmw-menu"><span>File</span><span>Edit</span><span>View</span><span>VM</span><span>Tabs</span><span>Help</span></div>'+
+  '<div class="vmw-tabs"><div class="vtab '+(isHome?'active':'')+'">&#8962; Home</div>'+(isHome?'':'<div class="vtab active">&#9636; Debian12-Lab</div>')+'</div>'+
+  '<div class="vmw-tool"><button class="tool" '+(s.screen==='summaryPower'?'onclick="ok()"':'')+' title="Power on"><span class="tri"></span></button><button class="tool">&#10073;&#10073;</button><button class="tool">&#8635;</button><span class="sep"></span><button class="tool">&#9881;</button><button class="tool">&#128247;</button><span class="sep"></span><button class="tool">&#9638;</button><button class="tool">&#9707;</button></div>'+
+  '<div class="vmw-body"><div class="lib"><h4>Library</h4>'+
+  '<div class="row">&#9662; <b style="font-weight:600">My Computer</b></div>'+
+  (isHome?'':'<div class="row active" style="padding-left:18px"><span class="sq"></span> Debian12-Lab</div>')+
+  '<div class="row" style="padding-left:18px"><span class="sq" style="background:#cfd6df;border-color:#b4bcc7"></span> Shared VMs</div>'+
+  '</div><div class="pane">'+pane(s)+'</div></div>'+
+  '<div class="vmw-status"><span>'+(S.isoAttached?'CD/DVD: debian-live-12.9.0-amd64-gnome.iso':'To direct input to this VM, click inside the window.')+'</span><span>&#9634; &#9729;</span></div>'+
+  '</div><div class="taskbar"><div class="tb">&#9638;</div><div class="tb">&#9906;</div><div class="tb">&#128193;</div><div class="tb">&#9635;</div></div></div>';
+}
+function pane(s){
+  if(s.screen==='vmHome')return vmHome();
+  if(s.screen==='wizard')return vmHome()+wizardDlg(s);
+  if(s.screen==='finishWizard')return vmHome()+finishDlg();
+  if(s.screen==='summaryEdit')return summaryPane(true,false);
+  if(s.screen==='summaryPower')return summaryPane(false,true);
+  if(s.screen==='settings')return summaryPane(false,false)+settingsDlg();
+  return vmHome();
+}
+function vmHome(){
+  return '<div class="vmhome"><div class="vmhome-in"><h2>Welcome to VMware Workstation 17 Pro</h2><p>Virtualize operating systems on your desktop computer.</p>'+
+  '<div class="vmhome-grid">'+
+  '<button class="vmact" onclick="ok()"><span class="vmico">&#43;</span><span><b>Create a New Virtual Machine</b><br><span style="color:#6b7280">Start the New Virtual Machine Wizard</span></span></button>'+
+  '<button class="vmact" onclick="bad(\'برای ساخت ماشین تازه باید Create a New Virtual Machine را بزنی.\')"><span class="vmico">&#128194;</span><span><b>Open a Virtual Machine</b><br><span style="color:#6b7280">Open an existing virtual machine</span></span></button>'+
+  '<button class="vmact" onclick="bad(\'این گزینه برای اتصال به سرور است.\')"><span class="vmico">&#8644;</span><span><b>Connect to a Remote Server</b><br><span style="color:#6b7280">Connect to ESXi or vCenter</span></span></button>'+
+  '<button class="vmact" onclick="bad(\'این گزینه راهنمای برنامه را باز می‌کند.\')"><span class="vmico">&#63;</span><span><b>Help</b><br><span style="color:#6b7280">View VMware documentation</span></span></button>'+
+  '</div></div></div>';
+}
+function summaryPane(editOn,powerOn){
+  return '<div class="summary"><h2>Debian12-Lab</h2>'+
+  '<div class="sumacts">'+
+  '<button class="linkbtn '+(powerOn?'js-primary':'')+'" onclick="'+(powerOn?'ok()':'bad(\'هنوز زمان روشن کردن ماشین نیست؛ ابتدا ISO را وصل کن.\')')+'"><span class="tri"></span> Power on this virtual machine</button>'+
+  '<button class="linkbtn '+(editOn?'js-primary':'')+'" onclick="'+(editOn?'ok()':'bad(\'این مرحله انجام شده است.\')')+'">&#9881; Edit virtual machine settings</button>'+
+  '</div>'+
+  '<div style="font-size:12px;color:#5b6472;margin-bottom:6px">Devices</div>'+
+  '<div class="devlist">'+
+  '<div class="devrow"><b>Memory</b><span>2 GB</span></div>'+
+  '<div class="devrow"><b>Processors</b><span>1</span></div>'+
+  '<div class="devrow"><b>Hard Disk (SCSI)</b><span>20 GB</span></div>'+
+  '<div class="devrow"><b>CD/DVD (SATA)</b><span>'+(S.isoAttached?'Using file debian-live-12.9.0-amd64-gnome.iso':'Auto detect')+'</span></div>'+
+  '<div class="devrow"><b>Network Adapter</b><span>NAT</span></div>'+
+  '<div class="devrow"><b>USB Controller</b><span>Present</span></div>'+
+  '<div class="devrow"><b>Display</b><span>Auto detect</span></div>'+
+  '</div></div>';
+}
+function wizardDlg(s){
+  return '<div class="mlayer"><div class="dialog"><div class="dlg-title">New Virtual Machine Wizard <span class="x">&#10005;</span></div>'+
+  '<div class="dlg-body"><div class="dlg-left"><div class="brand">VMware<small>Workstation 17 Pro</small></div><div class="steps">'+
+  wizNames.map(function(n,i){return '<div class="'+(i===(s.stage||0)?'active':'')+'">'+n+'</div>'}).join('')+'</div></div>'+
+  '<div class="dlg-right"><h2>'+esc(s.wtitle)+'</h2><p class="hint">Select the correct option for installing Debian 12, then click Next.</p>'+
+  s.fields.map(field).join('')+'</div></div>'+
+  '<div class="dlg-foot"><button class="wb">Help</button><button class="wb" disabled>&lt; Back</button><button class="wb primary js-primary" onclick="submitWizard()">Next &gt;</button><button class="wb">Cancel</button></div></div></div>';
+}
+function field(f){
+  if(f.type==='radio')return '<div class="frow">'+f.opts.map(function(o){
+    return '<label class="radio"><input type="radio" name="'+f.name+'" data-f="'+f.name+'" value="'+o[0]+'"><span>'+esc(o[1])+'<small>'+esc(o[2]||'')+'</small></span></label>'}).join('')+'</div>';
+  if(f.type==='select')return '<div class="frow"><label class="cap">'+esc(f.label)+'</label><select class="sinput" data-f="'+f.name+'">'+f.opts.map(function(o){return '<option>'+esc(o)+'</option>'}).join('')+'</select></div>';
+  if(f.type==='text')return '<div class="frow"><label class="cap">'+esc(f.label)+'</label><input class="tinput" data-f="'+f.name+'" value="'+esc(f.value||'')+'"></div>';
+  if(f.type==='check')return '<label class="check"><input type="checkbox" data-f="'+f.name+'" '+(f.checked?'checked':'')+'><span>'+esc(f.label)+'</span></label>';
+  if(f.type==='range'){
+    var u=f.unit||'';
+    return '<div class="frow"><label class="cap">'+esc(f.label)+': <b id="rv_'+f.name+'">'+f.value+'</b> '+u+'</label>'+
+    '<div class="rng"><input type="range" data-f="'+f.name+'" min="'+f.min+'" max="'+f.max+'" step="'+f.step+'" value="'+f.value+'" oninput="rangeMove(\''+f.name+'\',this.value,\''+u+'\')">'+
+    '<input class="tinput" id="rb_'+f.name+'" value="'+f.value+' '+u+'" readonly></div></div>';
+  }
+  return '';
+}
+function rangeMove(n,v,u){document.getElementById('rv_'+n).textContent=v;document.getElementById('rb_'+n).value=v+' '+u;}
+function values(){
+  var o={};
+  document.querySelectorAll('[data-f]').forEach(function(el){
+    var n=el.getAttribute('data-f');
+    if(el.type==='checkbox')o[n]=el.checked;
+    else if(el.type==='radio'){if(el.checked)o[n]=el.value}
+    else o[n]=el.value;
+  });
+  return o;
+}
+function submitWizard(){
+  var exp=cur().answer,v=values(),wrong=null;
+  for(var k in exp){if(v[k]!==exp[k]){wrong=k;break}}
+  judge(wrong===null,'تنظیم «'+wrong+'» با سناریوی نصب دبیان هماهنگ نیست.');
+}
+function finishDlg(){
+  return '<div class="mlayer"><div class="dialog"><div class="dlg-title">New Virtual Machine Wizard <span class="x">&#10005;</span></div>'+
+  '<div class="dlg-body"><div class="dlg-left"><div class="brand">VMware<small>Workstation 17 Pro</small></div><div class="steps">'+wizNames.map(function(n,i){return '<div class="'+(i===8?'active':'')+'">'+n+'</div>'}).join('')+'</div></div>'+
+  '<div class="dlg-right"><h2>Ready to Create Virtual Machine</h2><p class="hint">Click Finish to create the virtual machine with these settings.</p>'+
+  '<div class="devlist" style="max-width:100%">'+
+  '<div class="devrow"><b>Name</b><span>Debian12-Lab</span></div>'+
+  '<div class="devrow"><b>Location</b><span>D:\\VMs\\Debian12-Lab</span></div>'+
+  '<div class="devrow"><b>Version</b><span>Workstation 17.x</span></div>'+
+  '<div class="devrow"><b>Operating System</b><span>Debian 12.x 64-bit</span></div>'+
+  '<div class="devrow"><b>Hard Disk</b><span>20 GB, split</span></div>'+
+  '<div class="devrow"><b>Memory</b><span>2048 MB</span></div>'+
+  '<div class="devrow"><b>Network Adapter</b><span>NAT</span></div>'+
+  '</div></div></div>'+
+  '<div class="dlg-foot"><button class="wb">Customize Hardware...</button><button class="wb">&lt; Back</button><button class="wb primary js-primary" onclick="ok()">Finish</button><button class="wb">Cancel</button></div></div></div>';
+}
+function settingsDlg(){
+  var items=['Memory','Processors','Hard Disk (SCSI)','CD/DVD (SATA)','Network Adapter','USB Controller','Sound Card','Display'];
+  return '<div class="mlayer"><div class="dialog" style="width:min(700px,100%)"><div class="dlg-title">Virtual Machine Settings <span class="x">&#10005;</span></div>'+
+  '<div class="setbody"><div class="hwlist">'+items.map(function(x){return '<button class="hw '+(UI.hw===x?'active':'')+'" onclick="pickHw(\''+x+'\')"><span class="hwico"></span>'+x+'</button>'}).join('')+'</div>'+
+  '<div class="setpane">'+hwPane()+'</div></div>'+
+  '<div class="dlg-foot"><button class="wb">Add...</button><button class="wb">Remove</button><button class="wb primary js-primary" onclick="submitIso()">OK</button><button class="wb">Cancel</button></div></div></div>';
+}
+function hwPane(){
+  if(UI.hw==='CD/DVD (SATA)'){
+    var isos=['','windows11.iso','debian-12.9.0-amd64-netinst.iso','debian-live-12.9.0-amd64-gnome.iso'];
+    return '<h3>CD/DVD (SATA)</h3>'+
+    '<div class="frow"><b>Device status</b><label class="check"><input type="checkbox" checked><span>Connected</span></label><label class="check"><input type="checkbox" checked><span>Connect at power on</span></label></div>'+
+    '<div class="frow"><b>Connection</b>'+
+    '<label class="radio"><input type="radio" name="conn" '+(UI.conn==='phys'?'checked':'')+' onclick="setConn(\'phys\')"><span>Use physical drive<small>Auto detect</small></span></label>'+
+    '<label class="radio"><input type="radio" name="conn" '+(UI.conn==='iso'?'checked':'')+' onclick="setConn(\'iso\')"><span>Use ISO image file</span></label></div>'+
+    '<div class="frow"><label class="cap">ISO image file:</label><select class="sinput" '+(UI.conn==='iso'?'':'disabled')+' onchange="UI.isoPick=this.value">'+
+    isos.map(function(o){return '<option value="'+o+'" '+(UI.isoPick===o?'selected':'')+'>'+(o||'Browse...')+'</option>'}).join('')+'</select></div>';
+  }
+  if(UI.hw==='Memory')return '<h3>Memory</h3><p style="color:#5b6472">Specify the amount of memory allocated to this virtual machine.</p><div class="frow">Memory for this virtual machine: <b>2048 MB</b></div>';
+  if(UI.hw==='Processors')return '<h3>Processors</h3><div class="frow">Number of processors: <b>1</b><br>Number of cores per processor: <b>1</b></div>';
+  if(UI.hw==='Hard Disk (SCSI)')return '<h3>Hard Disk (SCSI)</h3><div class="frow">Capacity: <b>20 GB</b><br>Disk file: Debian12-Lab.vmdk</div>';
+  if(UI.hw==='Network Adapter')return '<h3>Network Adapter</h3><label class="radio"><input type="radio" name="nt" disabled><span>Bridged</span></label><label class="radio"><input type="radio" name="nt" checked disabled><span>NAT</span></label><label class="radio"><input type="radio" name="nt" disabled><span>Host-only</span></label>';
+  return '<h3>'+esc(UI.hw)+'</h3><p style="color:#5b6472">Default settings are used for this device.</p>';
+}
+function pickHw(x){UI.hw=x;render()}
+function setConn(c){UI.conn=c;render()}
+function submitIso(){
+  if(UI.hw!=='CD/DVD (SATA)'){bad('ابتدا از فهرست سخت‌افزار، CD/DVD (SATA) را انتخاب کن.');return}
+  if(UI.conn!=='iso'){bad('گزینه Use ISO image file را فعال کن.');return}
+  judge(UI.isoPick==='debian-live-12.9.0-amd64-gnome.iso','فایل ایزوی نسخه زنده گنوم را انتخاب کن.');
+}
+function bootScreen(){
+  if(!UI.bootReady)return '<div class="boot"><div class="bios"><div><div class="big">VMware Virtual Machine</div><p>Press F2 to enter SETUP, F12 for Network Boot</p><p>Booting from CD-ROM ...</p></div></div></div>';
+  return '<div class="boot"><div class="grub"><div class="gmenu"><div class="ghead">Debian GNU/Linux Live (amd64) &nbsp;&#8212;&nbsp; Boot Menu</div><div class="gopts">'+
+  '<button class="gopt sel js-primary" onclick="ok()">Live system (amd64)</button>'+
+  '<button class="gopt" onclick="bad(\'این حالت برای رفع اشکال است، نه اجرای عادی.\')">Live system (amd64 fail-safe mode)</button>'+
+  '<button class="gopt" onclick="bad(\'طبق کتاب ابتدا نسخه زنده اجرا می‌شود.\')">Start installer</button>'+
+  '<button class="gopt" onclick="bad(\'گزینه درست را انتخاب نکردی.\')">Advanced options ...</button>'+
+  '</div></div><div class="gfoot">Use the &#8593; and &#8595; keys to select which entry is highlighted. Press enter to boot.</div></div></div>';
+}
+function clockText(){return new Date().toLocaleString('en-US',{weekday:'short',hour:'2-digit',minute:'2-digit'})}
+function topbar(center,powerClick){
+  return '<div class="gtop"><button class="acts" onclick="openApps()">Activities</button><span class="clock">'+esc(center)+'</span><button class="sys" '+(powerClick?'onclick="openPower()"':'')+'>&#128266; &#9679; &#9211;</button></div>';
+}
+function listHTML(opts,def){
+  var cur1=UI.sel||def||'';
+  return '<div class="glist">'+opts.map(function(o){
+    return '<button class="gitem '+(cur1===o?'sel':'')+'" onclick="pickSel(\''+o+'\')">'+esc(o)+'</button>'}).join('')+'</div>';
+}
+function welcomeScreen(s){
+  var inner='';
+  if(s.sub==='lang')inner='<div class="gbody"><h2>Welcome</h2><p>Select your language</p>'+listHTML(['English','فارسی','Deutsch','Français'],s.def)+'</div>'+
+    '<div class="gfoot2"><button class="gbtn" disabled>Previous</button><button class="gbtn primary js-primary" onclick="submitSel()">Next</button></div>';
+  if(s.sub==='privacy')inner='<div class="gbody"><h2>Privacy</h2><p>Control access to your location</p>'+
+    '<div class="srow"><span><b>Location Services</b><br><small style="color:#6a6a74">Allow applications to determine your geographical location.</small></span><button class="sw '+(UI.locationOn?'':'off')+'" onclick="toggleLoc()"></button></div></div>'+
+    '<div class="gfoot2"><button class="gbtn">Previous</button><button class="gbtn primary js-primary" onclick="judge(!UI.locationOn,\'ابتدا کلید Location Services را خاموش کن.\')">Next</button></div>';
+  if(s.sub==='accounts')inner='<div class="gbody"><h2>Online Accounts</h2><p>Connect your accounts to access documents, mail and calendar</p><div class="glist">'+
+    '<button class="gitem" onclick="bad(\'در محیط زنده نیازی به حساب آنلاین نیست؛ Skip را بزن.\')">Google</button>'+
+    '<button class="gitem" onclick="bad(\'در محیط زنده نیازی به حساب آنلاین نیست؛ Skip را بزن.\')">Microsoft</button>'+
+    '<button class="gitem" onclick="bad(\'در محیط زنده نیازی به حساب آنلاین نیست؛ Skip را بزن.\')">Nextcloud</button></div></div>'+
+    '<div class="gfoot2"><button class="gbtn">Previous</button><button class="gbtn primary js-primary" onclick="ok()">Skip</button></div>';
+  if(s.sub==='done')inner='<div class="gbody"><h2>All done!</h2><p>Debian GNU/Linux Live is set up and ready to use.</p></div>'+
+    '<div class="gfoot2"><button class="gbtn primary js-primary" onclick="ok()">Start Using Debian GNU/Linux</button></div>';
+  return '<div class="gnome">'+topbar(clockText(),false)+
+  '<div class="gwrap"><div class="gwin"><div class="ghead2">Welcome<button class="gx">&#10005;</button></div>'+inner+'</div></div></div>';
+}
+function toggleLoc(){UI.locationOn=!UI.locationOn;render()}
+function desktopScreen(){
+  var apps=[['Files','&#128193;'],['Firefox ESR','&#127758;'],['Install Debian','&#128191;'],['Terminal','&#9000;'],['Settings','&#9881;'],['Text Editor','&#128221;'],['Disks','&#9635;'],['Software','&#11015;'],['Help','&#63;'],['Screenshot','&#128247;']];
+  return '<div class="gnome">'+topbar(clockText(),false)+
+  '<div class="dicon"><div class="b">&#128191;</div>Debian Live</div>'+
+  '<div class="dock"><button onclick="openApps()" title="Show Applications">&#9638;</button><div>&#128193;</div><div>&#127758;</div><div>&#9881;</div><div>&#9000;</div></div>'+
+  (UI.appsOpen?'<div class="apps"><div class="appsgrid">'+apps.map(function(a){
+    var good=a[0]==='Install Debian';
+    return '<button class="appi" onclick="'+(good?'ok()':'bad(\\\'برنامه Install Debian را اجرا کن.\\\')')+'"><span class="s">'+a[1]+'</span>'+a[0]+'</button>';
+  }).join('')+'</div></div>':'')+
+  '</div>';
+}
+function openApps(){UI.appsOpen=true;render();}
+
+function calScreen(s){
+  var idx={welcome:0,location:1,keyboard:2,partition:3,users:4,summary:5,finished:6}[s.cal];
+  return '<div class="gnome">'+topbar('Install Debian',false)+'<div class="gwrap"><div class="cal">'+
+  '<div class="calside"><div class="calbrand">Install Debian</div>'+calNames.map(function(n,i){
+    return '<div class="calstep '+(i<idx?'done':i===idx?'active':'')+'">'+(i<idx?'&#10003;':'&#8226;')+' '+n+'</div>';
+  }).join('')+'</div>'+
+  '<div class="calmain"><div class="caltitle">'+esc(s.title)+'</div><div class="calbody">'+calBody(s.cal)+'</div><div class="calfoot">'+calFoot(s.cal)+'</div></div>'+
+  '</div></div></div>';
+}
+function calBody(c){
+  if(c==='welcome')return '<h2>Welcome to the Debian Installer</h2><p>Select the language to use during the installation.</p>'+listHTML(['English','فارسی','Deutsch','Français'],cur().def);
+  if(c==='location')return '<h2>Location</h2><p>Choose your location to set the correct time zone.</p>'+
+    '<div class="mapbox"><i class="land" style="width:250px;height:126px;right:135px;top:50px"></i><i class="land" style="width:165px;height:88px;right:345px;top:82px"></i>'+
+    city('London',19,34)+city('Istanbul',42,52)+city('Tehran',58,59)+city('Delhi',74,67)+city('Tokyo',88,43)+
+    '</div><p style="margin-top:10px">Region: Asia · Zone: '+(UI.sel==='Tehran'?'Tehran':'Not selected')+'</p>';
+  if(c==='keyboard')return '<h2>Keyboard</h2><p>Select your keyboard layout.</p>'+listHTML(['English (US)','Persian','Arabic','German'],cur().def);
+  if(c==='partition')return '<h2>Partitions</h2><p>Select how Debian should use the virtual disk.</p>'+
+    '<div class="diskcard"><span class="diskico"></span><span><b>VMware Virtual SCSI Disk</b><br><small>20.0 GiB · /dev/sda</small></span></div>'+
+    listHTML(['Erase disk','Install alongside','Manual partitioning'],cur().def);
+  if(c==='users')return '<h2>Users</h2><p>Create your user account.</p>'+
+    '<div class="frow"><label class="cap">What is your name?</label><input class="tinput" data-f="fullname" value="Student"></div>'+
+    '<div class="frow"><label class="cap">Username</label><input class="tinput" data-f="username" value="user1"></div>'+
+    '<div class="frow"><label class="cap">Computer name</label><input class="tinput" data-f="hostname" value="debian-vm"></div>'+
+    '<div class="frow"><label class="cap">Password</label><input class="tinput" type="password" data-f="pass" value="Debian@2026"></div>'+
+    '<div class="frow"><label class="cap">Confirm password</label><input class="tinput" type="password" data-f="pass2" value="Debian@2026"></div>';
+  if(c==='summary')return '<h2>Summary</h2><p>Review the installation settings before changes are made to the virtual disk.</p>'+
+    '<div class="devlist" style="max-width:100%">'+
+    '<div class="devrow"><b>Location</b><span>Asia/Tehran</span></div>'+
+    '<div class="devrow"><b>Keyboard</b><span>English (US)</span></div>'+
+    '<div class="devrow"><b>Disk</b><span>Erase disk · VMware Virtual SCSI Disk</span></div>'+
+    '<div class="devrow"><b>User</b><span>user1</span></div>'+
+    '<div class="devrow"><b>Bootloader</b><span>Install on /dev/sda</span></div>'+
+    '</div>';
+  if(c==='finished')return '<h2>All done.</h2><p>Debian has been installed on the virtual disk. You may now restart into the new system.</p>'+
+    '<label class="check"><input type="checkbox" checked><span>Restart now</span></label>';
+  return '';
+}
+function city(n,x,y){
+  var selected=UI.sel===n;
+  return '<button class="city '+(selected?'sel':'')+'" style="right:'+x+'%;top:'+y+'%" onclick="pickSel(\''+n+'\')">'+n+'</button>';
+}
+function calFoot(c){
+  if(c==='users')return '<button class="gbtn">Back</button><button class="gbtn primary js-primary" onclick="submitUsers()">Next</button>';
+  if(c==='summary')return '<button class="gbtn">Back</button><button class="gbtn primary js-primary" onclick="ok()">Install</button>';
+  if(c==='finished')return '<button class="gbtn primary js-primary" onclick="ok()">Done</button>';
+  return '<button class="gbtn">Back</button><button class="gbtn primary js-primary" onclick="submitSel()">Next</button>';
+}
+function submitUsers(){
+  var v=values();
+  var okUser=v.username==='user1';
+  var okHost=v.hostname==='debian-vm';
+  var okPass=v.pass && v.pass.length>=8 && /[A-Za-z]/.test(v.pass) && /[0-9]/.test(v.pass);
+  var okConfirm=v.pass===v.pass2;
+  if(okUser && okHost && okPass && okConfirm){S.pass=v.pass;ok();}
+  else bad('نام کاربری باید user1، نام رایانه debian-vm و رمز باید حداقل ۸ نویسه شامل حرف و عدد باشد.');
+}
+function installScreen(){
+  return '<div class="gnome">'+topbar('Installing Debian',false)+'<div class="gwrap"><div class="cal">'+
+  '<div class="calside"><div class="calbrand">Install Debian</div>'+calNames.map(function(n,i){
+    return '<div class="calstep '+(i<6?'done':i===6?'active':'')+'">'+(i<6?'&#10003;':'&#8226;')+' '+n+'</div>';
+  }).join('')+'</div>'+
+  '<div class="calmain"><div class="caltitle">Installing Debian</div><div class="calbody"><h2>Installing Debian</h2><p id="itxt">Copying files to the virtual disk...</p><div class="bar"><i id="ibar"></i></div><p style="margin-top:14px">Please wait while Debian is installed. The simulator will continue automatically.</p></div><div class="calfoot"><button class="gbtn" disabled>Back</button><button class="gbtn" disabled>Next</button></div></div>'+
+  '</div></div></div>';
+}
+function runInstall(){
+  if(UI.timer)return;
+  UI.installPct=0;
+  UI.timer=setInterval(function(){
+    UI.installPct+=8;
+    var b=document.getElementById('ibar'),t=document.getElementById('itxt');
+    if(b)b.style.width=Math.min(UI.installPct,100)+'%';
+    if(t){
+      if(UI.installPct<28)t.textContent='Copying files to the virtual disk...';
+      else if(UI.installPct<55)t.textContent='Installing packages...';
+      else if(UI.installPct<76)t.textContent='Installing bootloader...';
+      else if(UI.installPct<100)t.textContent='Configuring system...';
+      else t.textContent='Installation complete.';
+    }
+    if(UI.installPct>=100){
+      clearInterval(UI.timer);
+      UI.timer=null;
+      setTimeout(function(){ok();},650);
+    }
+  },300);
+}
+function loginScreen(){
+  return '<div class="login"><div class="lbox"><div class="avatar">&#128100;</div><h2 style="margin:0 0 4px">user1</h2><p style="margin:0;color:#cfd3dc">Debian GNU/Linux</p>'+
+  '<input id="loginPass" type="password" placeholder="Password">'+
+  '<button class="gbtn primary js-primary" style="margin-top:12px" onclick="doLogin()">Sign In</button></div></div>';
+}
+function doLogin(){
+  var p=document.getElementById('loginPass').value;
+  judge(p===S.pass,'رمز عبور با رمزی که هنگام نصب وارد کردی یکسان نیست.');
+}
+function shutdownScreen(){
+  return '<div class="gnome">'+topbar('Debian Desktop',true)+
+  '<div class="dicon"><div class="b">&#8962;</div>Home</div>'+
+  '<div class="dock"><div>&#128193;</div><div>&#127758;</div><div>&#9881;</div><div>&#9000;</div></div>'+
+  (UI.powerOpen?'<div class="pmenu"><button class="pitem"><span>Wi-Fi</span><span>On</span></button><button class="pitem"><span>Volume</span><span>70%</span></button><button class="pitem js-primary" onclick="ok()"><span>Power Off / Log Out</span><span>&#8250;</span></button></div>':'')+
+  '</div>';
+}
+function openPower(){UI.powerOpen=true;render();}
+function finish(){
+  if(UI.timer)clearInterval(UI.timer);
+  var grade=S.mode==='practice'?gradeNow():20;
+  var rows=S.log.map(function(r,i){
+    return '<tr><td>'+(i+1)+'</td><td>'+esc(r.t)+'</td><td>'+r.m+'</td><td>'+Math.round(r.s*100)+'٪</td></tr>';
+  }).join('');
+  app.innerHTML=
+  '<div class="shell-top"><div><h1>پایان شبیه‌ساز نصب لینوکس دبیان</h1><small>فرایند نصب در محیط شبیه‌سازی‌شده VMware کامل شد.</small></div><div class="pills"><span class="pill ok">اتمام موفق</span></div></div>'+
+  '<div class="final" style="text-align:center"><div class="scorebig">'+(S.mode==='practice'?grade.toFixed(1):'آموزشی')+'</div><div style="color:#6c667e;margin-top:4px">'+(S.mode==='practice'?'نمره از ۲۰':'در حالت آموزشی نمره رسمی محاسبه نمی‌شود.')+'</div><div style="margin-top:14px"><button class="ui-btn primary" onclick="startMode(\'practice\')">تمرین دوباره</button> <button class="ui-btn" onclick="startMode(\'learn\')">مرور آموزشی</button> <button class="ui-btn" onclick="home()">صفحه اول</button></div></div>'+
+  '<div class="final"><h2>کارنامه مراحل</h2><table><thead><tr><th>ردیف</th><th>مرحله</th><th>خطا</th><th>امتیاز همان مرحله</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '<div class="final"><h2>مهارت‌هایی که تمرین شد</h2><ul><li>ساخت ماشین مجازی در VMware Workstation با حالت Custom</li><li>تنظیم Debian 12.x 64-bit، پردازنده، رم، NAT و دیسک ۲۰ گیگابایتی</li><li>وصل کردن فایل ISO نسخه Live GNOME به CD/DVD مجازی</li><li>بوت Debian Live و ورود به محیط GNOME</li><li>اجرای Install Debian و نصب روی هارد مجازی</li><li>ورود به سیستم نصب‌شده و خاموش کردن صحیح از داخل دبیان</li></ul></div>';
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){
+    var p=document.querySelector('.js-primary');
+    if(p)p.click();
+  }
+});
+home();
+</script>
+</body>
+</html>
