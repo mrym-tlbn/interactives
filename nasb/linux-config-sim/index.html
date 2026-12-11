@@ -1,0 +1,1816 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شبیه‌ساز آموزشی و امتحانی لینوکس دبیان</title>
+<style>
+:root{
+  --bg1:#170b2d;
+  --bg2:#2b0f55;
+  --bg3:#0b4a6f;
+  --panel:#181923;
+  --panel2:#232633;
+  --line:#3b3e4e;
+  --text:#f5f6fb;
+  --muted:#bfc3d9;
+  --accent:#8f5cff;
+  --accent2:#42d3ff;
+  --ok:#3be27c;
+  --warn:#ffd166;
+  --bad:#ff5c7c;
+  --glass:rgba(20,20,30,.74);
+  --shadow:0 24px 60px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Tahoma, Vazirmatn, Segoe UI, Arial, sans-serif;
+  background:#0d1020;
+  color:var(--text);
+  overflow:hidden;
+  user-select:none;
+}
+button,input,select,textarea{
+  font-family:inherit;
+}
+button{
+  cursor:pointer;
+  border:0;
+  color:var(--text);
+  background:var(--panel2);
+  border-radius:12px;
+  padding:9px 13px;
+  transition:.15s;
+}
+button:hover{filter:brightness(1.16); transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+.hidden{display:none!important}
+.ltr{direction:ltr;text-align:left;font-family:Consolas, Menlo, monospace}
+.small{font-size:12px;color:var(--muted)}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 9px;
+  border-radius:999px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.12);
+  font-size:12px;
+}
+.badge.ok{background:rgba(59,226,124,.13);border-color:rgba(59,226,124,.4);color:#baffcf}
+.badge.warn{background:rgba(255,209,102,.13);border-color:rgba(255,209,102,.4);color:#ffe9a8}
+.badge.bad{background:rgba(255,92,124,.13);border-color:rgba(255,92,124,.4);color:#ffc5d0}
+#boot,#login{
+  position:fixed;
+  inset:0;
+  display:grid;
+  place-items:center;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(143,92,255,.5), transparent 32%),
+    radial-gradient(circle at 85% 80%, rgba(66,211,255,.35), transparent 38%),
+    linear-gradient(135deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+}
+.boot-card,.login-card{
+  width:min(880px,92vw);
+  background:rgba(20,20,30,.68);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:32px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(18px);
+  padding:34px;
+}
+.logo{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  margin-bottom:20px;
+}
+.logo-mark{
+  width:64px;height:64px;border-radius:20px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#8f5cff,#42d3ff);
+  box-shadow:0 18px 40px rgba(79,125,255,.35);
+  font-size:32px;
+}
+.boot-card h1,.login-card h1{
+  margin:0 0 8px;
+  font-size:30px;
+  text-align:center;
+}
+.boot-card p{
+  color:var(--muted);
+  text-align:center;
+  line-height:1.9;
+  margin:0 auto 24px;
+  max-width:720px;
+}
+.mode-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+.mode-card{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:24px;
+  padding:24px;
+  min-height:210px;
+}
+.mode-card h2{margin:0 0 10px;font-size:22px}
+.mode-card ul{margin:12px 0 18px;line-height:2;color:#e4e6f5}
+.primary{
+  background:linear-gradient(135deg,#8f5cff,#42d3ff);
+  color:white;
+  font-weight:700;
+}
+.danger{background:linear-gradient(135deg,#ff477e,#ff8b61)}
+.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15)}
+.login-card{width:min(460px,92vw);text-align:center}
+.avatar{
+  width:92px;height:92px;border-radius:50%;
+  margin:0 auto 16px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#363a55,#151927);
+  border:2px solid rgba(255,255,255,.18);
+  font-size:44px;
+}
+.login-card input{
+  width:100%;
+  margin:10px 0;
+  padding:13px 15px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(0,0,0,.25);
+  color:white;
+  outline:0;
+}
+#desktop{
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(143,92,255,.6), transparent 30%),
+    radial-gradient(circle at 72% 72%, rgba(66,211,255,.43), transparent 35%),
+    linear-gradient(140deg,#25104e 0%,#43126f 48%,#053c63 100%);
+  overflow:hidden;
+}
+#desktop[data-wallpaper="green"]{
+  background:radial-gradient(circle at 25% 25%,rgba(55,255,178,.45),transparent 32%),linear-gradient(145deg,#063b37,#102a5f 52%,#120b2e);
+}
+#desktop[data-wallpaper="orange"]{
+  background:radial-gradient(circle at 70% 20%,rgba(255,201,97,.52),transparent 32%),linear-gradient(145deg,#3b1606,#60215f 55%,#111229);
+}
+#desktop[data-wallpaper="dark"]{
+  background:radial-gradient(circle at 50% 50%,rgba(120,120,160,.24),transparent 35%),linear-gradient(145deg,#05050b,#151827 58%,#050713);
+}
+.topbar{
+  position:absolute;
+  top:0;left:0;right:0;
+  height:32px;
+  background:rgba(0,0,0,.58);
+  backdrop-filter:blur(12px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 12px;
+  z-index:80;
+  font-size:13px;
+}
+.topbar .left,.topbar .center,.topbar .right{display:flex;align-items:center;gap:12px}
+.topbar button{
+  background:transparent;
+  border-radius:8px;
+  padding:5px 9px;
+}
+#dash{
+  position:absolute;
+  top:48px;
+  bottom:28px;
+  right:14px;
+  width:74px;
+  border-radius:28px;
+  background:rgba(0,0,0,.35);
+  backdrop-filter:blur(18px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:12px 8px;
+  gap:10px;
+  z-index:50;
+  border:1px solid rgba(255,255,255,.12);
+}
+.dock-icon,.app-icon{
+  width:52px;height:52px;
+  border-radius:17px;
+  display:grid;
+  place-items:center;
+  font-size:26px;
+  background:rgba(255,255,255,.11);
+  border:1px solid rgba(255,255,255,.1);
+}
+.dock-icon:hover,.app-icon:hover{
+  background:rgba(255,255,255,.22);
+}
+#activities{
+  position:absolute;
+  inset:32px 0 0 0;
+  z-index:70;
+  background:rgba(10,10,20,.74);
+  backdrop-filter:blur(22px);
+  padding:28px 110px 28px 36px;
+}
+.search{
+  max-width:700px;
+  margin:0 auto 28px;
+}
+.search input{
+  width:100%;
+  padding:14px 20px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.12);
+  color:#fff;
+  font-size:16px;
+  outline:0;
+}
+.app-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+  gap:20px;
+  max-width:980px;
+  margin:0 auto;
+}
+.app-tile{
+  min-height:106px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  border-radius:22px;
+  padding:13px;
+  background:rgba(255,255,255,.06);
+  border:1px solid transparent;
+}
+.app-tile:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.16)}
+.app-tile span:last-child{font-size:13px;text-align:center}
+#systemMenu{
+  position:absolute;
+  top:36px;
+  left:10px;
+  width:250px;
+  background:rgba(25,25,35,.92);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:18px;
+  box-shadow:var(--shadow);
+  z-index:120;
+  padding:12px;
+}
+.sys-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px;border-radius:12px;color:#e8eaf7;
+}
+.sys-row:hover{background:rgba(255,255,255,.08)}
+#coach{
+  position:absolute;
+  top:46px;
+  left:14px;
+  width:330px;
+  max-height:calc(100vh - 64px);
+  overflow:auto;
+  z-index:45;
+  background:rgba(12,14,24,.78);
+  backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:22px;
+  box-shadow:var(--shadow);
+  padding:15px;
+}
+#coach h3{margin:4px 0 10px}
+#lessonText{
+  color:#e7e9fb;
+  line-height:1.8;
+  font-size:13px;
+  background:rgba(255,255,255,.07);
+  border-radius:15px;
+  padding:11px;
+}
+.task{
+  display:flex;
+  gap:8px;
+  padding:9px 0;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  font-size:12px;
+  line-height:1.7;
+}
+.task .check{
+  width:22px;height:22px;min-width:22px;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:rgba(255,255,255,.1);
+}
+.task.done .check{background:var(--ok);color:#001d09}
+.task.done{color:#c7ffd7}
+.score-box{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:12px 0;
+}
+.score-box div{
+  background:rgba(255,255,255,.08);
+  border-radius:14px;
+  padding:10px;
+  text-align:center;
+}
+.window{
+  position:absolute;
+  width:760px;
+  min-height:390px;
+  max-height:calc(100vh - 78px);
+  background:rgba(242,243,250,.98);
+  color:#1f2230;
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 28px 80px rgba(0,0,0,.45);
+  border:1px solid rgba(255,255,255,.3);
+  z-index:100;
+  direction:rtl;
+}
+.window.dark{
+  background:#171923;
+  color:#f3f5ff;
+}
+.titlebar{
+  height:42px;
+  background:linear-gradient(#353849,#252938);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 10px;
+}
+.titlebar .title{display:flex;align-items:center;gap:8px;font-size:13px}
+.controls{display:flex;gap:7px}
+.wbtn{
+  width:18px;height:18px;border-radius:50%;
+  padding:0;
+  display:grid;place-items:center;
+  font-size:11px;
+  color:transparent;
+}
+.wbtn.close{background:#ff5f57}
+.wbtn.min{background:#ffbd2e}
+.wbtn.max{background:#28c840}
+.window-content{
+  height:calc(100% - 42px);
+  max-height:calc(100vh - 120px);
+  overflow:auto;
+}
+.app-shell{
+  display:grid;
+  grid-template-columns:190px 1fr;
+  min-height:348px;
+}
+.sidebar{
+  background:#f0f1f5;
+  border-left:1px solid #d8dbe6;
+  padding:10px;
+}
+.side-item{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 10px;
+  border-radius:10px;
+  margin:3px 0;
+  color:#303548;
+}
+.side-item:hover,.side-item.active{background:#dde3f2}
+.main{
+  padding:14px;
+  background:#fff;
+  min-height:348px;
+}
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin-bottom:12px;
+}
+.toolbar input,.toolbar select,.main input,.main select{
+  padding:9px 10px;
+  border:1px solid #cfd4e4;
+  border-radius:10px;
+  background:white;
+}
+.light-btn{
+  color:#1f2230;
+  background:#edf0f7;
+  border:1px solid #d7ddeb;
+}
+.blue-btn{background:#315efb;color:white}
+.green-btn{background:#16a765;color:white}
+.red-btn{background:#df3f5f;color:white}
+.file-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+  gap:12px;
+}
+.file-item{
+  border:1px solid #e0e4ef;
+  border-radius:14px;
+  padding:14px 8px;
+  text-align:center;
+  background:#fbfcff;
+  min-height:100px;
+}
+.file-item:hover,.file-item.selected{border-color:#315efb;background:#edf2ff}
+.file-ico{font-size:32px;margin-bottom:7px}
+.pathbar{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  background:#f2f4fa;
+  border:1px solid #d9deed;
+  padding:8px 10px;
+  border-radius:12px;
+  margin-bottom:10px;
+  direction:ltr;
+  text-align:left;
+}
+.card{
+  background:#f7f8fc;
+  border:1px solid #e0e3ee;
+  border-radius:16px;
+  padding:14px;
+  margin-bottom:12px;
+}
+.card h4{margin:0 0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.browser-bar{
+  display:flex;gap:8px;padding:10px;background:#edf0f7;border-bottom:1px solid #d6dbea;
+}
+.browser-bar input{flex:1;direction:ltr;text-align:left}
+.page{
+  padding:20px;
+  line-height:1.9;
+  background:white;
+  color:#1d2435;
+}
+.office{
+  display:flex;
+  flex-direction:column;
+  min-height:430px;
+}
+.office-ribbon{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:10px;
+  border-bottom:1px solid #d6dbea;
+  background:#f3f4f8;
+}
+.office-editor{
+  margin:18px auto;
+  width:82%;
+  min-height:260px;
+  border:1px solid #d9deea;
+  box-shadow:0 12px 30px rgba(0,0,0,.08);
+  background:white;
+  padding:26px;
+  outline:0;
+  line-height:2;
+}
+.terminal{
+  background:#101318;
+  color:#e6edf3;
+  min-height:420px;
+  padding:12px;
+  direction:ltr;
+  text-align:left;
+  font-family:Consolas, Menlo, monospace;
+  font-size:14px;
+}
+.term-output{
+  white-space:pre-wrap;
+  line-height:1.55;
+}
+.term-line{
+  display:flex;
+  align-items:center;
+}
+.term-prompt{color:#72f1a8;white-space:pre}
+.term-input{
+  flex:1;
+  background:transparent;
+  border:0;
+  color:#fff;
+  outline:0;
+  font-family:inherit;
+  font-size:14px;
+}
+.nano{
+  background:#061323;
+  color:#dfefff;
+  padding:10px;
+}
+.nano textarea{
+  width:100%;
+  min-height:250px;
+  background:#0c1c30;
+  color:#e9f4ff;
+  border:1px solid #33506f;
+  border-radius:8px;
+  padding:10px;
+  direction:ltr;
+  text-align:left;
+  font-family:Consolas, monospace;
+}
+.modal{
+  position:fixed;
+  inset:0;
+  display:grid;
+  place-items:center;
+  background:rgba(0,0,0,.55);
+  z-index:300;
+}
+.modal-card{
+  width:min(760px,92vw);
+  max-height:88vh;
+  overflow:auto;
+  background:#fff;
+  color:#1d2435;
+  border-radius:24px;
+  padding:22px;
+  box-shadow:var(--shadow);
+}
+.modal-card h2{margin-top:0}
+.quiz-q{
+  border:1px solid #e0e4ef;
+  border-radius:16px;
+  padding:14px;
+  margin:12px 0;
+  background:#f8f9fd;
+}
+.quiz-q label{
+  display:block;
+  padding:8px;
+  border-radius:10px;
+}
+.quiz-q label:hover{background:#edf2ff}
+.toast{
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translateX(-50%);
+  background:rgba(20,20,30,.92);
+  color:white;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:999px;
+  padding:11px 18px;
+  box-shadow:var(--shadow);
+  z-index:500;
+  animation:toast .25s ease;
+}
+@keyframes toast{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
+.help-callout{
+  background:#fff8db;
+  border:1px solid #f1d776;
+  color:#4d3d00;
+  padding:10px;
+  border-radius:12px;
+  margin:10px 0;
+  line-height:1.7;
+}
+.empty{
+  padding:30px;
+  text-align:center;
+  color:#69718b;
+}
+.progress{
+  height:10px;
+  border-radius:999px;
+  background:rgba(255,255,255,.12);
+  overflow:hidden;
+}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#8f5cff,#42d3ff);width:0%}
+@media(max-width:980px){
+  #coach{width:300px}
+  .window{width:calc(100vw - 120px)}
+  .mode-grid,.grid2,.grid3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<section id="boot">
+  <div class="boot-card">
+    <div class="logo">
+      <div class="logo-mark">🐧</div>
+      <div>
+        <h1>شبیه‌ساز پودمان نصب و پیکربندی لینوکس دبیان</h1>
+        <div class="small" style="text-align:center">محیط تمرینی GNOME، فایل‌ها، تنظیمات، نصب نرم‌افزار و ترمینال</div>
+      </div>
+    </div>
+    <p>
+      این فایل یک شبیه‌ساز آموزشی مستقل است. در حالت آموزشی، راهنمای مرحله‌به‌مرحله کنار صفحه نمایش داده می‌شود.
+      در حالت امتحانی، هنرجو باید کارهای عملی و آزمون نظری را انجام دهد و در پایان نمره و گزارش دریافت می‌کند.
+    </p>
+    <div class="mode-grid">
+      <div class="mode-card">
+        <h2>حالت آموزشی</h2>
+        <ul>
+          <li>راهنمای فعال برای هر برنامه</li>
+          <li>نمایش نکته‌های کتاب هنگام کار</li>
+          <li>امکان تمرین بدون فشار نمره</li>
+        </ul>
+        <button class="primary" data-action="startMode" data-mode="learn">شروع آموزش</button>
+      </div>
+      <div class="mode-card">
+        <h2>حالت امتحانی</h2>
+        <ul>
+          <li>ارزیابی عملی کار با دبیان</li>
+          <li>آزمون نظری از مفاهیم فایل سیستم، APT و ترمینال</li>
+          <li>نمره‌دهی و گزارش پایانی</li>
+        </ul>
+        <button class="danger" data-action="startMode" data-mode="exam">شروع امتحان</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="login" class="hidden">
+  <div class="login-card">
+    <div class="avatar">👤</div>
+    <h1>Debian GNU/Linux</h1>
+    <div class="small">کاربر: student</div>
+    <input id="password" type="password" placeholder="رمز عبور را وارد کنید؛ برای تمرین هر رمزی پذیرفته می‌شود">
+    <button class="primary" style="width:100%;margin-top:8px" data-action="login">ورود</button>
+    <div class="small" style="margin-top:14px">در کتاب، ورود به محیط گرافیکی با انتخاب نام کاربری و وارد کردن رمز انجام می‌شود.</div>
+  </div>
+</section>
+
+<main id="desktop" class="hidden" data-wallpaper="purple">
+  <div class="topbar">
+    <div class="right">
+      <button data-action="toggleActivities">Activities</button>
+      <span id="activeApp">Debian Desktop</span>
+    </div>
+    <div class="center" id="clock">یکشنبه ۱۳:۴۹</div>
+    <div class="left">
+      <button data-action="openQuiz" id="quizTopBtn">آزمون نظری</button>
+      <button data-action="toggleSystemMenu">🔊 🌐 🔋 ⏻</button>
+    </div>
+  </div>
+
+  <aside id="dash">
+    <button class="dock-icon" title="Files" data-action="openApp" data-app="files">📁</button>
+    <button class="dock-icon" title="Firefox" data-action="openApp" data-app="firefox">🦊</button>
+    <button class="dock-icon" title="Software" data-action="openApp" data-app="software">🛍️</button>
+    <button class="dock-icon" title="Terminal" data-action="openApp" data-app="terminal">▣</button>
+    <button class="dock-icon" title="Settings" data-action="openApp" data-app="settings">⚙️</button>
+    <div style="flex:1"></div>
+    <button class="dock-icon" title="Show Applications" data-action="toggleActivities">⋮⋮</button>
+  </aside>
+
+  <section id="activities" class="hidden">
+    <div class="search">
+      <input id="appSearch" placeholder="جست‌وجوی برنامه‌ها؛ مثلا Terminal یا Files">
+    </div>
+    <div class="app-grid" id="appGrid"></div>
+  </section>
+
+  <section id="systemMenu" class="hidden">
+    <div class="sys-row"><span>Wi‑Fi</span><span>روشن</span></div>
+    <div class="sys-row"><span>Volume</span><span>۷۰٪</span></div>
+    <div class="sys-row" data-action="openApp" data-app="settings"><span>⚙️ Settings</span><span>›</span></div>
+    <div class="sys-row" data-action="showPower"><span>⏻ Power Off / Log Out</span><span>›</span></div>
+  </section>
+
+  <aside id="coach">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <h3>راهنما و ارزیابی</h3>
+      <span id="modeBadge" class="badge">آموزش</span>
+    </div>
+    <div id="lessonText"></div>
+    <div class="score-box">
+      <div><b id="scoreNum">۰</b><br><span class="small">نمره</span></div>
+      <div><b id="doneNum">۰</b><br><span class="small">کار انجام‌شده</span></div>
+    </div>
+    <div class="progress"><span id="progressBar"></span></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="ghost" data-action="openQuiz">آزمون نظری</button>
+      <button class="ghost" data-action="finalReport">گزارش نهایی</button>
+      <button class="ghost" data-action="resetSim">شروع مجدد</button>
+    </div>
+    <h3 style="font-size:15px;margin-top:15px">فهرست کارهای امتحانی</h3>
+    <div id="taskList"></div>
+  </aside>
+
+  <div id="windows"></div>
+</main>
+
+<div id="modalHost"></div>
+
+<script>
+const fa = n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+
+const apps = [
+  {id:"files", name:"Files", fa:"فایل‌ها", icon:"📁"},
+  {id:"settings", name:"Settings", fa:"تنظیمات", icon:"⚙️"},
+  {id:"firefox", name:"Firefox", fa:"مرورگر Firefox", icon:"🦊"},
+  {id:"writer", name:"LibreOffice Writer", fa:"رایتر", icon:"📝"},
+  {id:"impress", name:"LibreOffice Impress", fa:"ایمپرس", icon:"📊"},
+  {id:"calc", name:"LibreOffice Calc", fa:"کلک", icon:"📈"},
+  {id:"calculator", name:"Calculator", fa:"ماشین حساب", icon:"🧮"},
+  {id:"monitor", name:"System Monitor", fa:"پایشگر سیستم", icon:"📟"},
+  {id:"disks", name:"Disks", fa:"دیسک‌ها", icon:"💽"},
+  {id:"software", name:"Software", fa:"نصب نرم‌افزار", icon:"🛍️"},
+  {id:"synaptic", name:"Synaptic Package Manager", fa:"مدیریت بسته Synaptic", icon:"📦"},
+  {id:"terminal", name:"Terminal", fa:"ترمینال", icon:"▣"},
+  {id:"chess", name:"Chess", fa:"شطرنج", icon:"♟️"},
+  {id:"lightoff", name:"Light Off", fa:"Light Off", icon:"💡"},
+  {id:"mines", name:"Mines", fa:"Mines", icon:"💣"},
+  {id:"sudoku", name:"Sudoku", fa:"Sudoku", icon:"🔢"}
+];
+
+const tasks = {
+  login:{title:"ورود به محیط گرافیکی دبیان", points:5},
+  activities:{title:"باز کردن Activities و مشاهده برنامه‌ها", points:4},
+  files:{title:"اجرای Files از Dash یا Activities", points:4},
+  createFolder:{title:"ساخت پوشه LinuxClass در Documents", points:8},
+  trash:{title:"انتقال پوشه ساخته‌شده به Trash", points:6},
+  emptyTrash:{title:"خالی کردن سطل بازیافت", points:5},
+  persianKeyboard:{title:"افزودن صفحه کلید Persian از Settings", points:7},
+  firefox:{title:"اجرای Firefox و رفتن به صفحه دانلود VS Code", points:5},
+  template:{title:"ساخت قالب NewWordFile در LibreOffice Writer", points:7},
+  background:{title:"تغییر تصویر پس‌زمینه از تنظیمات", points:4},
+  resolution:{title:"تنظیم وضوح صفحه نمایش", points:4},
+  usb:{title:"اتصال فلش به ماشین مجازی دبیان", points:5},
+  font:{title:"نصب فونت از روی فلش و استفاده در Writer", points:5},
+  synaptic:{title:"نصب idle با Synaptic Package Manager", points:8},
+  termWho:{title:"اجرای whoami و who در ترمینال", points:4},
+  root:{title:"فعال کردن root و ورود با su root", points:6},
+  lsla:{title:"اجرای ls -la و مشاهده فایل‌های مخفی", points:4},
+  mkdirpwd:{title:"ساخت myfolder، ورود به آن و اجرای pwd", points:6},
+  nanoRm:{title:"ساخت فایل با nano و حذف آن با rm", points:7},
+  aptmc:{title:"نصب mc با apt install mc و اجرای آن", points:6},
+  quiz:{title:"پاسخ به آزمون نظری", points:20}
+};
+
+let state = {
+  mode:"learn",
+  score:0,
+  awarded:{},
+  quizScore:0,
+  user:"student",
+  rootEnabled:false,
+  rootPass:"",
+  rootMode:false,
+  cwd:"/home/student",
+  history:[],
+  installed:{files:true, firefox:true, writer:true, impress:true, calc:true, calculator:true, monitor:true, disks:true, software:true, synaptic:true, terminal:true},
+  keyboard:["English (US)"],
+  wallpaper:"purple",
+  resolution:"1920×1080",
+  usbConnected:false,
+  fontInstalled:false,
+  templateCreated:false,
+  windows:{},
+  z:100,
+  winCounter:0,
+  termModes:{}
+};
+
+const FS = {
+  "/":{type:"dir",icon:"💽"},
+  "/bin":{type:"dir",icon:"📁"},"/sbin":{type:"dir",icon:"📁"},"/root":{type:"dir",icon:"📁"},"/dev":{type:"dir",icon:"📁"},
+  "/home":{type:"dir",icon:"🏠"},"/lib":{type:"dir",icon:"📁"},"/tmp":{type:"dir",icon:"📁"},"/usr":{type:"dir",icon:"📁"},
+  "/var":{type:"dir",icon:"📁"},"/mnt":{type:"dir",icon:"📁"},"/etc":{type:"dir",icon:"📁"},
+  "/home/student":{type:"dir",icon:"🏠"},
+  "/home/student/Desktop":{type:"dir",icon:"🖥️"},
+  "/home/student/Documents":{type:"dir",icon:"📄"},
+  "/home/student/Downloads":{type:"dir",icon:"⬇️"},
+  "/home/student/Music":{type:"dir",icon:"🎵"},
+  "/home/student/Pictures":{type:"dir",icon:"🖼️"},
+  "/home/student/Videos":{type:"dir",icon:"🎬"},
+  "/home/student/Public":{type:"dir",icon:"🌐"},
+  "/home/student/Templates":{type:"dir",icon:"📑"},
+  "/home/student/.bashrc":{type:"file",icon:"📜",content:"# bash configuration"},
+  "/home/student/Downloads/vscode.deb":{type:"file",icon:"📦",content:"Visual Studio Code Debian package", hidden:true}
+};
+let trash = {};
+const usbFiles = {
+  "/media/USB":{type:"dir",icon:"💾"},
+  "/media/USB/IranNastaliq.ttf":{type:"file",icon:"🔤",content:"Font file"},
+  "/media/USB/example.txt":{type:"file",icon:"📄",content:"نمونه فایل روی فلش"}
+};
+
+const lessons = {
+  desktop:"محیط گرافیکی GNOME در دبیان شامل نوار بالایی، دکمه Activities، سینی وضعیت سیستم و Dash است. از Activities می‌توانید برنامه‌ها را اجرا کنید و از سینی سیستم عملیات خاموش کردن، خروج یا راه‌اندازی مجدد را ببینید.",
+  files:"در Files، پوشه Home برای هر کاربر اختصاصی است. پوشه‌هایی مثل Documents، Downloads، Pictures و Templates برای نظم دادن به فایل‌ها استفاده می‌شوند. برای ساخت پوشه وارد Documents شوید و New Folder را بزنید.",
+  settings:"در Settings می‌توانید صفحه‌کلید فارسی، تصویر پس‌زمینه و وضوح نمایش را تنظیم کنید. برای اضافه کردن فارسی مسیر Keyboard > Input Sources > + > Other > Persian > Add را تمرین کنید.",
+  firefox:"Firefox مرورگر پیش‌فرض رایج در بسیاری از توزیع‌هاست. در این شبیه‌ساز می‌توانید صفحه دانلود Visual Studio Code را باز کنید و فایل deb را در Downloads قرار دهید.",
+  office:"LibreOffice جایگزین آزاد و رایگان برای مجموعه‌های اداری است. Writer شبیه Word، Impress شبیه PowerPoint و Calc شبیه Excel کار می‌کند. در Writer می‌توانید قالب NewWordFile را در Templates ذخیره کنید.",
+  software:"در Debian، نصب نرم‌افزار با APT و رابط‌های گرافیکی مثل Software یا Synaptic انجام می‌شود. Synaptic امکان Reload، جست‌وجو، علامت‌گذاری برای نصب و Apply را شبیه‌سازی می‌کند.",
+  terminal:"ترمینال رابط متنی لینوکس است. فرمان‌هایی مثل whoami، who، clear، ls، cd، pwd، mkdir، nano، rm و apt install mc را تمرین کنید. علامت $ کاربر معمولی و # کاربر root را نشان می‌دهد.",
+  exam:"در حالت امتحانی، کارهای عملی را انجام دهید و سپس آزمون نظری را پاسخ دهید. نمره براساس انجام کارهای واقعی در شبیه‌ساز ثبت می‌شود."
+};
+
+function $(sel){ return document.querySelector(sel); }
+function $all(sel){ return [...document.querySelectorAll(sel)]; }
+
+function toast(msg){
+  const t=document.createElement("div");
+  t.className="toast";
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2600);
+}
+
+function updateCoach(lessonKey){
+  const badge=$("#modeBadge");
+  badge.textContent=state.mode==="learn" ? "حالت آموزشی" : "حالت امتحانی";
+  badge.className="badge "+(state.mode==="learn" ? "ok" : "warn");
+  $("#lessonText").innerHTML = state.mode==="learn"
+    ? (lessons[lessonKey] || lessons.desktop)
+    : lessons.exam;
+  let total=Object.values(tasks).reduce((a,b)=>a+b.points,0);
+  let done=Object.keys(state.awarded).length;
+  $("#scoreNum").textContent=fa(state.score);
+  $("#doneNum").textContent=fa(done);
+  $("#progressBar").style.width=Math.min(100,Math.round(state.score/total*100))+"%";
+  renderTasks();
+}
+
+function renderTasks(){
+  const box=$("#taskList");
+  box.innerHTML="";
+  Object.entries(tasks).forEach(([key,t])=>{
+    const div=document.createElement("div");
+    div.className="task "+(state.awarded[key]?"done":"");
+    div.innerHTML=`<span class="check">${state.awarded[key]?"✓":"•"}</span><span>${t.title}<br><span class="small">${fa(t.points)} امتیاز</span></span>`;
+    box.appendChild(div);
+  });
+}
+
+function award(key){
+  if(!tasks[key] || state.awarded[key]) return;
+  state.awarded[key]=true;
+  state.score += tasks[key].points;
+  updateCoach();
+  if(state.mode==="exam") toast("امتیاز ثبت شد: "+tasks[key].title);
+}
+
+function appInfo(id){ return apps.find(a=>a.id===id) || {id,name:id,fa:id,icon:"□"}; }
+
+function startMode(mode){
+  state.mode=mode;
+  $("#boot").classList.add("hidden");
+  $("#login").classList.remove("hidden");
+  $("#password").focus();
+}
+
+function login(){
+  $("#login").classList.add("hidden");
+  $("#desktop").classList.remove("hidden");
+  $("#desktop").dataset.wallpaper=state.wallpaper;
+  award("login");
+  updateCoach("desktop");
+  renderApps();
+  updateClock();
+  setInterval(updateClock,30000);
+  if(state.mode==="learn"){
+    toast("وارد محیط Debian GNOME شدید. از Activities برنامه‌ها را ببینید.");
+  }
+}
+
+function updateClock(){
+  const d=new Date();
+  const hh=fa(String(d.getHours()).padStart(2,"0"));
+  const mm=fa(String(d.getMinutes()).padStart(2,"0"));
+  $("#clock").textContent=`Debian  ${hh}:${mm}`;
+}
+
+function toggleActivities(){
+  $("#activities").classList.toggle("hidden");
+  $("#systemMenu").classList.add("hidden");
+  award("activities");
+  updateCoach("desktop");
+}
+
+function renderApps(filter=""){
+  const grid=$("#appGrid");
+  grid.innerHTML="";
+  apps
+    .filter(a => (a.name+a.fa).toLowerCase().includes(filter.toLowerCase()))
+    .forEach(a=>{
+      const tile=document.createElement("button");
+      tile.className="app-tile";
+      tile.dataset.action="openApp";
+      tile.dataset.app=a.id;
+      tile.innerHTML=`<span class="app-icon">${a.icon}</span><span>${a.fa}<br><span class="small ltr">${a.name}</span></span>`;
+      grid.appendChild(tile);
+    });
+}
+
+function openApp(app){
+  $("#activities").classList.add("hidden");
+  $("#systemMenu").classList.add("hidden");
+  const info=appInfo(app);
+  $("#activeApp").textContent=info.name;
+  const id=++state.winCounter;
+  const win=document.createElement("div");
+  win.className="window "+(app==="terminal" ? "dark":"");
+  win.dataset.win=id;
+  win.style.right=(110 + (id%4)*28)+"px";
+  win.style.top=(58 + (id%5)*22)+"px";
+  win.style.zIndex=++state.z;
+  win.innerHTML=`
+    <div class="titlebar" data-action="focusWin">
+      <div class="title"><span>${info.icon}</span><span>${info.name}</span></div>
+      <div class="controls">
+        <button class="wbtn min" title="Minimize" data-action="minWin">−</button>
+        <button class="wbtn max" title="Maximize" data-action="maxWin">□</button>
+        <button class="wbtn close" title="Close" data-action="closeWin">×</button>
+      </div>
+    </div>
+    <div class="window-content" id="content-${id}"></div>
+  `;
+  $("#windows").appendChild(win);
+  state.windows[id]={app,path:"/home/student",selected:null,tab:"keyboard",url:"about:home",marked:null,loaded:false,editorText:"",calc:"",max:false};
+  renderWindow(id);
+  if(app==="files") award("files");
+  if(app==="firefox") award("firefox");
+  updateCoach(app==="terminal"?"terminal":app==="settings"?"settings":app==="files"?"files":app==="software"||app==="synaptic"?"software":app==="writer"||app==="impress"||app==="calc"?"office":"desktop");
+}
+
+function renderWindow(id){
+  const data=state.windows[id];
+  const content=$("#content-"+id);
+  if(!content) return;
+  const app=data.app;
+  if(app==="files") renderFiles(id);
+  else if(app==="settings") renderSettings(id);
+  else if(app==="firefox") renderFirefox(id);
+  else if(app==="writer") renderWriter(id);
+  else if(app==="impress") renderImpress(id);
+  else if(app==="calc") renderCalc(id);
+  else if(app==="software") renderSoftware(id);
+  else if(app==="synaptic") renderSynaptic(id);
+  else if(app==="terminal") renderTerminal(id);
+  else if(app==="calculator") renderCalculator(id);
+  else if(app==="monitor") renderMonitor(id);
+  else if(app==="disks") renderDisks(id);
+  else if(["chess","lightoff","mines","sudoku"].includes(app)) renderGame(id,app);
+}
+
+function basename(p){
+  if(p==="/") return "/";
+  return p.split("/").filter(Boolean).pop();
+}
+function dirname(p){
+  if(p==="/") return "";
+  let arr=p.split("/").filter(Boolean);
+  arr.pop();
+  return "/"+arr.join("/");
+}
+function norm(p){
+  if(!p) return "/";
+  p=p.replace(/\/+/g,"/");
+  if(p.length>1 && p.endsWith("/")) p=p.slice(0,-1);
+  return p;
+}
+function joinPath(base,name){
+  base=norm(base);
+  return base==="/" ? "/"+name : base+"/"+name;
+}
+function listFS(path, includeHidden=false){
+  path=norm(path);
+  let source = path.startsWith("/media/USB") ? usbFiles : FS;
+  return Object.keys(source)
+    .filter(p => dirname(p)===path && (includeHidden || !source[p].hidden))
+    .map(p => ({path:p,...source[p],name:basename(p)}))
+    .sort((a,b)=>(a.type===b.type?0:a.type==="dir"?-1:1) || a.name.localeCompare(b.name));
+}
+function exists(p){ return !!FS[norm(p)] || !!usbFiles[norm(p)]; }
+function isDir(p){ p=norm(p); return (FS[p]&&FS[p].type==="dir") || (usbFiles[p]&&usbFiles[p].type==="dir"); }
+
+function renderFiles(id){
+  const d=state.windows[id];
+  let path=d.path;
+  const items = path==="trash:" ? Object.entries(trash).map(([p,obj])=>({path:p,...obj,name:basename(p)})) : listFS(path);
+  const side=[
+    ["Home","/home/student","🏠"],["Desktop","/home/student/Desktop","🖥️"],["Documents","/home/student/Documents","📄"],
+    ["Downloads","/home/student/Downloads","⬇️"],["Music","/home/student/Music","🎵"],["Pictures","/home/student/Pictures","🖼️"],
+    ["Videos","/home/student/Videos","🎬"],["Public","/home/student/Public","🌐"],["Templates","/home/student/Templates","📑"],
+    ["Trash","trash:","🗑️"],["Other Locations","other:","💽"]
+  ];
+  $("#content-"+id).innerHTML=`
+    <div class="app-shell">
+      <div class="sidebar">
+        ${side.map(s=>`<div class="side-item ${path===s[1]?"active":""}" data-action="fileNav" data-path="${s[1]}"><span>${s[2]}</span><span>${s[0]}</span></div>`).join("")}
+      </div>
+      <div class="main">
+        <div class="toolbar">
+          <button class="light-btn" data-action="fileUp">⬆ بالا</button>
+          <button class="light-btn" data-action="fileRefresh">↻ تازه‌سازی</button>
+          <button class="blue-btn" data-action="fileNewFolder">New Folder</button>
+          <button class="light-btn" data-action="fileNewDoc">New Document</button>
+          <button class="red-btn" data-action="fileMoveTrash">Move to Trash</button>
+          <button class="red-btn" data-action="fileEmptyTrash">Empty Trash</button>
+          <button class="green-btn" data-action="connectUsb">اتصال فلش به Debian</button>
+        </div>
+        <div class="pathbar">${path==="trash:" ? "Trash" : path==="other:" ? "Other Locations" : path}</div>
+        ${state.mode==="learn" ? `<div class="help-callout">برای تمرین کتاب: وارد Documents شوید، New Folder را بزنید، نام LinuxClass را وارد کنید، سپس آن را به Trash منتقل و Trash را خالی کنید.</div>`:""}
+        <div class="file-grid">
+          ${path==="other:" ? renderOtherLocations() : items.length ? items.map(it=>`
+            <div class="file-item ${d.selected===it.path?"selected":""}" data-action="fileSelect" data-path="${it.path}">
+              <div class="file-ico">${it.icon || (it.type==="dir"?"📁":"📄")}</div>
+              <div class="small ltr">${it.name}</div>
+            </div>`).join("") : `<div class="empty">این پوشه خالی است.</div>`}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderOtherLocations(){
+  return `
+    <div class="file-item" data-action="fileNav" data-path="/">
+      <div class="file-ico">💽</div><div>Debian GNU/Linux</div>
+    </div>
+    ${state.usbConnected ? `<div class="file-item" data-action="fileNav" data-path="/media/USB"><div class="file-ico">💾</div><div>USB Disk</div></div>`:
+    `<div class="file-item" data-action="showUsbDialog"><div class="file-ico">🔌</div><div>اتصال فلش</div></div>`}`;
+}
+
+function renderSettings(id){
+  const d=state.windows[id];
+  const tabs=[["keyboard","Keyboard","⌨️"],["appearance","Appearance","🎨"],["displays","Displays","🖥️"]];
+  $("#content-"+id).innerHTML=`
+    <div class="app-shell">
+      <div class="sidebar">
+        ${tabs.map(t=>`<div class="side-item ${d.tab===t[0]?"active":""}" data-action="settingsTab" data-tab="${t[0]}"><span>${t[2]}</span><span>${t[1]}</span></div>`).join("")}
+      </div>
+      <div class="main">
+        ${d.tab==="keyboard" ? renderKeyboardSettings() : d.tab==="appearance" ? renderAppearanceSettings() : renderDisplaySettings()}
+      </div>
+    </div>`;
+}
+
+function renderKeyboardSettings(){
+  return `
+    <h2>Keyboard</h2>
+    <div class="card">
+      <h4>Input Sources</h4>
+      ${state.keyboard.map(k=>`<div class="side-item"><span>⌨️</span><span>${k}</span></div>`).join("")}
+      <button class="blue-btn" data-action="showKeyboardAdd">+ افزودن ورودی</button>
+    </div>
+    <div class="card">
+      <h4>میانبر تغییر زبان</h4>
+      <div class="badge">WinKey + Space</div>
+    </div>`;
+}
+function renderAppearanceSettings(){
+  return `
+    <h2>Appearance</h2>
+    <div class="grid3">
+      <div class="card"><h4>Debian Purple</h4><button class="blue-btn" data-action="setWallpaper" data-wallpaper="purple">انتخاب</button></div>
+      <div class="card"><h4>Green Shell</h4><button class="green-btn" data-action="setWallpaper" data-wallpaper="green">انتخاب</button></div>
+      <div class="card"><h4>Dark Server</h4><button class="light-btn" data-action="setWallpaper" data-wallpaper="dark">انتخاب</button></div>
+    </div>`;
+}
+function renderDisplaySettings(){
+  return `
+    <h2>Displays</h2>
+    <div class="card">
+      <h4>Resolution</h4>
+      <select id="resolutionSelect">
+        ${["1024×768","1366×768","1600×900","1920×1080"].map(r=>`<option ${state.resolution===r?"selected":""}>${r}</option>`).join("")}
+      </select>
+      <button class="blue-btn" data-action="applyResolution">Apply</button>
+      <div class="small" style="margin-top:10px">وضوح فعلی: ${state.resolution}</div>
+    </div>`;
+}
+
+function renderFirefox(id){
+  const d=state.windows[id];
+  let page="";
+  if(d.url.includes("code.visualstudio.com/download")){
+    page=`
+      <h1>Download Visual Studio Code</h1>
+      <p>برای دبیان باید فایل با پسوند <b>deb</b> را دانلود کنید.</p>
+      <div class="grid2">
+        <div class="card"><h4>.deb x64</h4><button class="blue-btn" data-action="downloadVS">Download Deb x64</button></div>
+        <div class="card"><h4>.rpm</h4><button class="light-btn">برای Fedora/OpenSUSE</button></div>
+      </div>`;
+  }else{
+    page=`
+      <h1>Firefox</h1>
+      <p>مرورگر آماده است. برای تمرین نصب فایل deb، آدرس زیر را باز کنید:</p>
+      <div class="ltr card">https://code.visualstudio.com/download</div>
+      <button class="blue-btn" data-action="goVSPage">رفتن به صفحه دانلود VS Code</button>`;
+  }
+  $("#content-"+id).innerHTML=`
+    <div class="browser-bar">
+      <button class="light-btn">◀</button><button class="light-btn">▶</button><button class="light-btn">↻</button>
+      <input id="url-${id}" value="${d.url}" placeholder="URL">
+      <button class="blue-btn" data-action="browserGo">Go</button>
+    </div>
+    <div class="page">${page}</div>`;
+}
+
+function renderWriter(id){
+  const font = state.fontInstalled ? "Iran Nastaliq" : "Default";
+  $("#content-"+id).innerHTML=`
+    <div class="office">
+      <div class="office-ribbon">
+        <button class="light-btn">File</button>
+        <button class="blue-btn" data-action="writerSaveTemplate">Save As Template: NewWordFile</button>
+        <button class="light-btn" data-action="writerUseFont">استفاده از فونت نصب‌شده</button>
+        <span class="badge">Font: ${font}</span>
+      </div>
+      <div class="office-editor" contenteditable="true" data-action="writerEdit">
+        ${state.fontInstalled ? "نمونه متن با فونت جدید: آموزش لینوکس دبیان" : "LibreOffice Writer - یک متن فارسی تایپ کنید و سپس قالب بسازید."}
+      </div>
+    </div>`;
+}
+function renderImpress(id){
+  $("#content-"+id).innerHTML=`
+    <div class="office">
+      <div class="office-ribbon"><button class="light-btn">New Slide</button><button class="light-btn">Present</button></div>
+      <div class="office-editor" contenteditable="true">
+        <h2>ارائه درباره لینوکس</h2>
+        <p>LibreOffice Impress برای ساخت فایل ارائه و پاورپوینت استفاده می‌شود.</p>
+      </div>
+    </div>`;
+}
+function renderCalc(id){
+  $("#content-"+id).innerHTML=`
+    <div class="main">
+      <h2>LibreOffice Calc</h2>
+      <p>Calc برای کارهای جدولی و محاسباتی شبیه Excel است.</p>
+      <table style="width:100%;border-collapse:collapse;background:white">
+        <tr><th style="border:1px solid #ddd;padding:8px">A</th><th style="border:1px solid #ddd;padding:8px">B</th><th style="border:1px solid #ddd;padding:8px">C</th></tr>
+        <tr><td contenteditable style="border:1px solid #ddd;padding:8px">10</td><td contenteditable style="border:1px solid #ddd;padding:8px">20</td><td style="border:1px solid #ddd;padding:8px">=A1+B1</td></tr>
+      </table>
+    </div>`;
+}
+
+function renderSoftware(id){
+  $("#content-"+id).innerHTML=`
+    <div class="main">
+      <h2>Software</h2>
+      <div class="toolbar"><input id="softSearch" placeholder="جست‌وجوی برنامه"><button class="blue-btn">Search</button></div>
+      <div class="grid3">
+        <div class="card"><h4>Play</h4><p>نصب بازی جدید از دسته Play.</p><button class="blue-btn" data-action="installGame">Install Nsnake</button></div>
+        <div class="card"><h4>Developer Tools</h4><p>ابزارهای برنامه‌نویسی.</p><button class="light-btn" data-action="openApp" data-app="synaptic">Open Synaptic</button></div>
+        <div class="card"><h4>Installed</h4><p>${Object.keys(state.installed).filter(k=>state.installed[k]).length} برنامه نصب شده است.</p></div>
+      </div>
+      ${state.mode==="learn" ? `<div class="help-callout">در کتاب، نصب گرافیکی با Software و نصب دقیق‌تر بسته‌ها با Synaptic آموزش داده شده است.</div>`:""}
+    </div>`;
+}
+
+function renderSynaptic(id){
+  const d=state.windows[id];
+  $("#content-"+id).innerHTML=`
+    <div class="main">
+      <h2>Synaptic Package Manager</h2>
+      <div class="toolbar">
+        <button class="blue-btn" data-action="synReload">Reload</button>
+        <input id="synSearch" value="${d.search||""}" placeholder="مثلا idle">
+        <button class="light-btn" data-action="synSearch">Search</button>
+        <button class="green-btn" data-action="synApply">Apply</button>
+      </div>
+      ${!d.loaded ? `<div class="help-callout">اول Reload را بزنید تا فهرست بسته‌ها از مخازن به‌روزرسانی شود.</div>`:""}
+      <div class="card">
+        <h4>Package Results</h4>
+        ${renderPackageRow("idle","محیط توسعه پایتون",!!state.installed.idle,d.marked==="idle")}
+        ${renderPackageRow("python3","زبان برنامه‌نویسی پایتون",true,false)}
+        ${renderPackageRow("mc","Midnight Commander",!!state.installed.mc,d.marked==="mc")}
+      </div>
+    </div>`;
+}
+function renderPackageRow(name,desc,installed,marked){
+  return `
+    <div class="side-item" style="justify-content:space-between">
+      <span><b class="ltr">${name}</b> - ${desc}<br><span class="small">${installed?"نصب شده":"قابل نصب"} ${marked?" | علامت‌گذاری شده برای نصب":""}</span></span>
+      <button class="${installed?"light-btn":"blue-btn"}" data-action="markPackage" data-package="${name}">${installed?"Installed":"Mark For Installation"}</button>
+    </div>`;
+}
+
+function renderTerminal(id){
+  if(!state.windows[id].termOutput){
+    state.windows[id].termOutput="Debian GNU/Linux Terminal\nبرای راهنما فرمان‌های whoami، who، clear، ls، ls -l، ls -a، ls -la، mkdir، cd، pwd، nano، rm، sudo passwd root، su root و apt install mc را امتحان کنید.\n\n";
+  }
+  $("#content-"+id).innerHTML=`
+    <div class="terminal" data-term="${id}">
+      <div class="term-output" id="termOut-${id}">${escapeHtml(state.windows[id].termOutput)}</div>
+      <div class="term-line">
+        <span class="term-prompt">${state.rootMode?"root@debian:"+state.cwd+"# ":"student@debian:"+state.cwd+"$ "}</span>
+        <input class="term-input" id="termInput-${id}" autocomplete="off" spellcheck="false">
+      </div>
+    </div>`;
+  setTimeout(()=>$("#termInput-"+id)?.focus(),30);
+}
+
+function renderCalculator(id){
+  $("#content-"+id).innerHTML=`
+    <div class="main">
+      <h2>Calculator</h2>
+      <input id="calcInput-${id}" class="ltr" style="width:100%;font-size:24px" value="${state.windows[id].calc||""}">
+      <div class="grid3" style="margin-top:12px">
+        ${["7","8","9","4","5","6","1","2","3","0","+","-","*","/","=","C"].map(x=>`<button class="light-btn" data-action="calcKey" data-key="${x}">${x}</button>`).join("")}
+      </div>
+    </div>`;
+}
+function renderMonitor(id){
+  $("#content-"+id).innerHTML=`
+    <div class="main">
+      <h2>System Monitor</h2>
+      <div class="grid3">
+        <div class="card"><h4>CPU</h4><div class="progress"><span style="width:38%"></span></div><p>۳۸٪</p></div>
+        <div class="card"><h4>Memory</h4><div class="progress"><span style="width:52%"></span></div><p>۵۲٪</p></div>
+        <div class="card"><h4>Disk</h4><div class="progress"><span style="width:27%"></span></div><p>۲۷٪</p></div>
+      </div>
+    </div>`;
+}
+function renderDisks(id){
+  $("#content-"+id).innerHTML=`
+    <div class="main">
+      <h2>Disks</h2>
+      <div class="card"><h4>Debian Disk</h4><p>۱ ترابایت اسمی ممکن است در سیستم کمتر دیده شود، چون تفاوت واحدهای ده‌دهی و دودویی و فضای فایل‌سیستم وجود دارد.</p></div>
+      <div class="card"><h4>Partitions</h4><p class="ltr">/dev/sda1 ext4 mounted at /</p><p class="ltr">/dev/sda2 swap</p></div>
+      ${state.usbConnected ? `<div class="card"><h4>USB Disk</h4><p class="ltr">/media/USB</p></div>`:""}
+    </div>`;
+}
+function renderGame(id,app){
+  const names={chess:"Chess",lightoff:"Light Off",mines:"Mines",sudoku:"Sudoku"};
+  $("#content-"+id).innerHTML=`
+    <div class="main">
+      <h2>${names[app]}</h2>
+      <p>این پنجره برای شبیه‌سازی اجرای بازی‌های دبیان است.</p>
+      <div style="font-size:90px;text-align:center;margin:30px">${app==="chess"?"♟️":app==="lightoff"?"💡":app==="mines"?"💣":"🔢"}</div>
+      <button class="blue-btn" data-action="gameAction">شروع بازی</button>
+    </div>`;
+}
+
+function showKeyboardAdd(id){
+  showModal(`
+    <h2>افزودن صفحه‌کلید ورودی جدید</h2>
+    <p>مسیر کتاب: Input Sources > + > More > Other > Persian > Add</p>
+    <div class="toolbar">
+      <button class="light-btn" data-action="noop">More</button>
+      <button class="light-btn" data-action="noop">Other</button>
+      <input id="langSearch" placeholder="Persian">
+    </div>
+    <div class="card side-item" style="justify-content:space-between">
+      <span>Persian</span>
+      <button class="blue-btn" data-action="addPersianKeyboard">Add</button>
+    </div>
+    <button class="light-btn" data-action="closeModal">بستن</button>
+  `);
+}
+
+function showUsbDialog(){
+  showModal(`
+    <h2>اتصال حافظه فلش در ماشین مجازی</h2>
+    <p>وقتی فلش را به رایانه واقعی وصل می‌کنید، VMware می‌پرسد فلش به سیستم واقعی وصل شود یا ماشین مجازی دبیان.</p>
+    <div class="grid2">
+      <div class="card"><h4>Connect to Host</h4><button class="light-btn" data-action="closeModal">اتصال به سیستم واقعی</button></div>
+      <div class="card"><h4>Connect to Debian VM</h4><button class="blue-btn" data-action="connectUsb">اتصال به ماشین مجازی دبیان</button></div>
+    </div>
+  `);
+}
+
+function showPower(){
+  showModal(`
+    <h2>Power Off / Log Out</h2>
+    <p>مطابق کتاب از محدوده وضعیت سیستم می‌توانید Power Off، Restart یا Log Out را انتخاب کنید.</p>
+    <div class="grid3">
+      <button class="danger" data-action="fakePower" data-msg="سیستم در شبیه‌ساز خاموش نمی‌شود؛ فقط مسیر را تمرین کردید.">Power Off</button>
+      <button class="blue-btn" data-action="fakePower" data-msg="راه‌اندازی مجدد در شبیه‌ساز اجرا نمی‌شود؛ مسیر درست است.">Restart</button>
+      <button class="light-btn" data-action="fakePower" data-msg="خروج از حساب کاربری شبیه‌سازی شد.">Log Out</button>
+    </div>
+  `);
+}
+
+function showModal(html){
+  $("#modalHost").innerHTML=`<div class="modal"><div class="modal-card">${html}</div></div>`;
+}
+function closeModal(){ $("#modalHost").innerHTML=""; }
+
+function showQuiz(){
+  const qs=[
+    {q:"ریشه فایل‌سیستم لینوکس با کدام نشانه نمایش داده می‌شود؟", opts:["C:\\","/","~","root:"], a:1},
+    {q:"کدام ابزار در دبیان برای مدیریت بسته‌ها و نصب خودکار وابستگی‌ها استفاده می‌شود؟", opts:["APT","Paint","BIOS","NTFS"], a:0},
+    {q:"در ترمینال، علامت # در ابتدای خط فرمان معمولا نشان‌دهنده چیست؟", opts:["خطا در فرمان","کاربر معمولی","دسترسی root","خاموش بودن سیستم"], a:2},
+    {q:"پوشه Templates در Home برای چه کاری کاربرد دارد؟", opts:["ذخیره فایل‌های دانلودی","قالب‌های ساخت فایل جدید","فایل‌های ویدئویی","تنظیمات شبکه"], a:1},
+    {q:"چرا ممکن است یک فایل ۸ گیگابایتی روی فلش FAT32 کپی نشود؟", opts:["چون FAT32 محدودیت اندازه فایل دارد","چون لینوکس مرورگر ندارد","چون پوشه Home حذف شده","چون whoami اجرا نشده"], a:0}
+  ];
+  showModal(`
+    <h2>آزمون نظری لینوکس دبیان</h2>
+    <p>هر پرسش ۴ امتیاز دارد. پس از ثبت پاسخ، امتیاز آزمون به نمره عملی اضافه می‌شود.</p>
+    ${qs.map((qq,i)=>`
+      <div class="quiz-q">
+        <b>${fa(i+1)}. ${qq.q}</b>
+        ${qq.opts.map((op,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${op}</label>`).join("")}
+      </div>`).join("")}
+    <button class="primary" data-action="submitQuiz">ثبت آزمون</button>
+    <button class="light-btn" data-action="closeModal">بستن</button>
+  `);
+}
+
+function submitQuiz(){
+  const answers=[1,0,2,1,0];
+  let correct=0;
+  answers.forEach((a,i)=>{
+    const el=document.querySelector(`input[name="q${i}"]:checked`);
+    if(el && Number(el.value)===a) correct++;
+  });
+  const pts=correct*4;
+  if(!state.awarded.quiz){
+    state.awarded.quiz=true;
+    state.score += pts;
+    state.quizScore=pts;
+  }else{
+    state.score = state.score - state.quizScore + pts;
+    state.quizScore=pts;
+  }
+  updateCoach();
+  showModal(`
+    <h2>نتیجه آزمون نظری</h2>
+    <p>پاسخ درست: ${fa(correct)} از ${fa(5)}</p>
+    <p>امتیاز نظری: ${fa(pts)} از ${fa(20)}</p>
+    <button class="primary" data-action="closeModal">ادامه</button>
+  `);
+}
+
+function finalReport(){
+  const total=Object.values(tasks).reduce((a,b)=>a+b.points,0);
+  const percent=Math.round(state.score/total*100);
+  const missing=Object.entries(tasks).filter(([k])=>!state.awarded[k]).map(([,v])=>v.title);
+  const level=percent>=85?"عالی":percent>=70?"قابل قبول":percent>=50?"نیازمند تمرین":"نیازمند آموزش دوباره";
+  showModal(`
+    <h2>گزارش نهایی شبیه‌ساز</h2>
+    <div class="grid3">
+      <div class="card"><h4>نمره</h4><p style="font-size:28px"><b>${fa(state.score)}</b> / ${fa(total)}</p></div>
+      <div class="card"><h4>درصد</h4><p style="font-size:28px"><b>${fa(percent)}٪</b></p></div>
+      <div class="card"><h4>سطح</h4><p style="font-size:24px"><b>${level}</b></p></div>
+    </div>
+    <h3>کارهای انجام‌نشده</h3>
+    ${missing.length?`<ul>${missing.map(m=>`<li>${m}</li>`).join("")}</ul>`:`<p class="badge ok">همه کارها انجام شده است.</p>`}
+    <h3>پیشنهاد تمرین بعدی</h3>
+    <ul>
+      <li>اگر نمره ترمینال کم است، فرمان‌های ls، cd، pwd، mkdir، nano، rm و apt را دوباره تمرین کنید.</li>
+      <li>اگر نمره محیط گرافیکی کم است، Files، Settings و Synaptic را از Activities باز کنید و مسیرهای کتاب را تکرار کنید.</li>
+      <li>پس از تمرین، شبیه‌ساز را Reset کنید و دوباره در حالت امتحانی انجام دهید.</li>
+    </ul>
+    <button class="primary" data-action="downloadReport">دانلود گزارش</button>
+    <button class="light-btn" data-action="closeModal">بستن</button>
+  `);
+}
+
+function downloadReport(){
+  const total=Object.values(tasks).reduce((a,b)=>a+b.points,0);
+  const rows=Object.entries(tasks).map(([k,t])=>`${state.awarded[k]?"✓":"×"} ${t.title} - ${t.points}`).join("\\n");
+  const text=`گزارش شبیه‌ساز دبیان\\nنمره: ${state.score} از ${total}\\n\\n${rows}`;
+  const blob=new Blob([text],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="debian-simulator-report.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function renderNano(id, file){
+  const d=state.windows[id];
+  d.nanoFile=file;
+  $("#content-"+id).innerHTML=`
+    <div class="nano">
+      <div>GNU nano - ${escapeHtml(file)}</div>
+      <textarea id="nanoText-${id}" placeholder="متن را وارد کنید...">${FS[joinPath(state.cwd,file)]?.content || ""}</textarea>
+      <div class="toolbar">
+        <button class="blue-btn" data-action="nanoSave">Ctrl+O ذخیره</button>
+        <button class="light-btn" data-action="nanoExit">Ctrl+X خروج</button>
+      </div>
+      <div class="small ltr">^O Write Out   ^X Exit</div>
+    </div>`;
+}
+
+function appendTerm(id, text){
+  const d=state.windows[id];
+  d.termOutput += text;
+  renderTerminal(id);
+  const el=$("#content-"+id);
+  if(el) el.scrollTop=el.scrollHeight;
+}
+
+function terminalPrompt(){ return state.rootMode ? "#" : "$"; }
+
+function runCommand(id, cmd){
+  const d=state.windows[id];
+  cmd=cmd.trim();
+  const prompt=(state.rootMode?"root@debian:"+state.cwd+"# ":"student@debian:"+state.cwd+"$ ");
+  d.termOutput += prompt + cmd + "\\n";
+  if(!cmd){ renderTerminal(id); return; }
+  state.history.push(cmd);
+
+  if(d.wait==="rootCurrent"){
+    d.wait="rootPass1";
+    d.termOutput += "Enter new UNIX password: \\n";
+    renderTerminal(id); return;
+  }
+  if(d.wait==="rootPass1"){
+    state.rootPass=cmd;
+    d.wait="rootPass2";
+    d.termOutput += "Retype new UNIX password: \\n";
+    renderTerminal(id); return;
+  }
+  if(d.wait==="rootPass2"){
+    if(cmd===state.rootPass){
+      state.rootEnabled=true;
+      d.termOutput += "passwd: password updated successfully\\n";
+      award("root");
+    }else d.termOutput += "Sorry, passwords do not match\\n";
+    d.wait=null; renderTerminal(id); return;
+  }
+  if(d.wait==="suRoot"){
+    if(state.rootEnabled && cmd===state.rootPass){
+      state.rootMode=true;
+      d.termOutput += "root access granted\\n";
+      award("root");
+    }else d.termOutput += "su: Authentication failure\\n";
+    d.wait=null; renderTerminal(id); return;
+  }
+  if(d.wait==="aptConfirm"){
+    if(/^y|yes$/i.test(cmd)){
+      state.installed[d.waitPkg]=true;
+      d.termOutput += `Downloading packages...\\nSetting up ${d.waitPkg}...\\n${d.waitPkg} installed successfully.\\n`;
+      if(d.waitPkg==="mc") award("aptmc");
+      if(d.waitPkg==="idle") award("synaptic");
+    }else d.termOutput += "Abort.\\n";
+    d.wait=null; d.waitPkg=null; renderTerminal(id); return;
+  }
+
+  const out = executeCommand(id, cmd);
+  if(out==="__CLEAR__"){
+    d.termOutput="";
+  }else if(out==="__NANO__"){
+    return;
+  }else{
+    d.termOutput += out;
+  }
+  renderTerminal(id);
+}
+
+function executeCommand(id, cmd){
+  const parts=cmd.split(/\s+/);
+  const base=parts[0];
+  const hasSudo=base==="sudo";
+  const real=hasSudo?parts[1]:base;
+  const args=hasSudo?parts.slice(2):parts.slice(1);
+  const d=state.windows[id];
+
+  if(real==="whoami"){
+    award("termWho");
+    return (state.rootMode?"root":"student")+"\\n";
+  }
+  if(real==="who"){
+    award("termWho");
+    return "student   tty2   2026-12-06 13:49 (:0)\\n";
+  }
+  if(real==="clear") return "__CLEAR__";
+  if(real==="sudo" && parts[1]==="passwd" && parts[2]==="root"){}
+  if(cmd==="sudo passwd root"){
+    d.wait="rootCurrent";
+    return "[sudo] password for student: \\n";
+  }
+  if(cmd==="su root"){
+    d.wait="suRoot";
+    return "Password: \\n";
+  }
+  if(real==="ls"){
+    const opt=args.find(a=>a.startsWith("-")) || "";
+    const target=args.find(a=>!a.startsWith("-"));
+    let p=target?resolvePath(target):state.cwd;
+    if(!isDir(p)) return `ls: cannot access '${target}': No such file or directory\\n`;
+    const includeHidden=opt.includes("a");
+    const long=opt.includes("l");
+    if(opt.includes("l") && opt.includes("a")) award("lsla");
+    let items=listFS(p,includeHidden);
+    if(includeHidden) items=[{name:".",type:"dir",path:p,icon:"📁"},{name:"..",type:"dir",path:dirname(p)||"/",icon:"📁"},...items];
+    if(long){
+      return items.map(it=>`${it.type==="dir"?"drwxr-xr-x":"-rw-r--r--"}  student student  ${it.type==="dir"?"4096":"128"}  Dec 06  ${it.name}`).join("\\n")+"\\n";
+    }
+    return items.map(it=>it.name).join("  ")+"\\n";
+  }
+  if(real==="cd" || base==="cd.."){
+    let dest=base==="cd.." ? ".." : (args[0]||"/home/student");
+    const p=resolvePath(dest);
+    if(isDir(p)){ state.cwd=p; if(p.endsWith("/myfolder")) award("mkdirpwd"); return ""; }
+    return `cd: ${dest}: No such file or directory\\n`;
+  }
+  if(real==="pwd"){
+    if(state.cwd.endsWith("/myfolder")) award("mkdirpwd");
+    return state.cwd+"\\n";
+  }
+  if(real==="mkdir"){
+    const name=args[0];
+    if(!name) return "mkdir: missing operand\\n";
+    const p=joinPath(state.cwd,name);
+    FS[p]={type:"dir",icon:"📁"};
+    if(name==="myfolder") award("mkdirpwd");
+    return "";
+  }
+  if(real==="nano"){
+    const file=args[0] || "untitled.txt";
+    renderNano(id,file);
+    return "__NANO__";
+  }
+  if(real==="rm"){
+    const name=args[0];
+    const p=resolvePath(name);
+    if(FS[p] && FS[p].type==="file"){
+      delete FS[p];
+      if(name==="file1.txt" || name==="file1.txt") award("nanoRm");
+      return "";
+    }
+    return `rm: cannot remove '${name}': No such file\\n`;
+  }
+  if(real==="rmdir"){
+    const p=resolvePath(args[0]);
+    const children=listFS(p,true);
+    if(FS[p] && FS[p].type==="dir" && children.length===0){ delete FS[p]; return ""; }
+    return "rmdir: failed to remove: Directory not empty or not found\\n";
+  }
+  if(real==="mv"){
+    const from=resolvePath(args[0]), to=resolvePath(args[1]);
+    if(!FS[from]) return "mv: cannot stat: No such file\\n";
+    FS[to]={...FS[from]};
+    delete FS[from];
+    return "";
+  }
+  if(real==="uname"){
+    return args.includes("-a") ? "Linux debian 6.1.0-amd64 #1 SMP PREEMPT_DYNAMIC Debian GNU/Linux x86_64\\n" : "Linux\\n";
+  }
+  if(real==="history"){
+    if(args.includes("-c")){ state.history=[]; return ""; }
+    return state.history.map((h,i)=>`${i+1}  ${h}`).join("\\n")+"\\n";
+  }
+  if(real==="man"){
+    return `Manual page for ${args[0]||"command"}\\nNAME\\n  ${args[0]||"command"} - Linux command manual\\n\\nUse q to quit in real Linux.\\n`;
+  }
+  if(real==="poweroff") return "Power off is simulated. فایل‌های باز را ذخیره کنید.\\n";
+  if(real==="reboot") return "Reboot is simulated.\\n";
+  if(real==="apt"){
+    if(args[0]==="search") return "idle - IDE for Python\\nmc - Midnight Commander\\nhtop - interactive process viewer\\ntree - list contents of directories in tree-like format\\nnsnake - snake game\\n";
+    if(args[0]==="install"){
+      const pkg=args[1];
+      if(!hasSudo && !state.rootMode) return "E: Could not open lock file - are you root? try sudo apt install "+pkg+"\\n";
+      d.wait="aptConfirm";
+      d.waitPkg=pkg;
+      return `The following NEW packages will be installed: ${pkg}\\nDo you want to continue? [Y/n] `;
+    }
+  }
+  if(real==="mc"){
+    if(state.installed.mc){
+      award("aptmc");
+      return "Midnight Commander\\n┌───────────────┬───────────────┐\\n│ Left panel    │ Right panel   │\\n│ files...      │ files...      │\\n└───────────────┴───────────────┘\\n";
+    }
+    return "mc: command not found\\n";
+  }
+  if(real==="htop") return "htop simulated: CPU 38%, MEM 52%\\n";
+  if(real==="tree") return ".\\n├── Desktop\\n├── Documents\\n├── Downloads\\n└── Templates\\n";
+  if(real==="nsnake") return state.installed.nsnake ? "Nsnake started: @----*\\n" : "nsnake: command not found\\n";
+  if(real==="print") return "Syntax note: in Python use print('Hello World') inside IDLE.\\n";
+  return `${real}: command not found\\n`;
+}
+
+function resolvePath(p){
+  if(!p) return state.cwd;
+  if(p==="~") return "/home/student";
+  if(p==="..") return dirname(state.cwd)||"/";
+  if(p===".") return state.cwd;
+  if(p.startsWith("/")) return norm(p);
+  return norm(joinPath(state.cwd,p));
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+document.addEventListener("click", e=>{
+  const el=e.target.closest("[data-action]");
+  if(!el) return;
+  const action=el.dataset.action;
+  const win=el.closest(".window");
+  const id=win ? win.dataset.win : null;
+
+  if(action==="startMode") startMode(el.dataset.mode);
+  else if(action==="login") login();
+  else if(action==="toggleActivities") toggleActivities();
+  else if(action==="toggleSystemMenu") $("#systemMenu").classList.toggle("hidden");
+  else if(action==="openApp") openApp(el.dataset.app);
+  else if(action==="closeWin") win.remove();
+  else if(action==="minWin") win.querySelector(".window-content").classList.toggle("hidden");
+  else if(action==="maxWin"){
+    const d=state.windows[id];
+    if(!d.max){ win.dataset.old=JSON.stringify({right:win.style.right,top:win.style.top,width:win.style.width,height:win.style.height}); win.style.right="92px";win.style.left="12px";win.style.top="42px";win.style.width="auto";win.style.bottom="12px";d.max=true; }
+    else{ const old=JSON.parse(win.dataset.old||"{}"); win.style.right=old.right||"110px";win.style.top=old.top||"58px";win.style.left="";win.style.bottom="";win.style.width=old.width||"760px";d.max=false; }
+  }
+  else if(action==="focusWin") win.style.zIndex=++state.z;
+  else if(action==="fileNav"){
+    const d=state.windows[id];
+    const p=el.dataset.path;
+    if(p==="other:"){d.path="other:"}
+    else if(p==="trash:"){d.path="trash:"}
+    else if(isDir(p)){d.path=p}
+    d.selected=null;
+    renderFiles(id);
+  }
+  else if(action==="fileSelect"){
+    const d=state.windows[id];
+    const p=el.dataset.path;
+    if(d.selected===p && isDir(p)){ d.path=p; d.selected=null; }
+    else if(d.selected===p && p.endsWith(".ttf")){ installFont(); }
+    else d.selected=p;
+    renderFiles(id);
+  }
+  else if(action==="fileUp"){
+    const d=state.windows[id];
+    if(d.path==="trash:" || d.path==="other:") d.path="/home/student";
+    else d.path=dirname(d.path)||"/";
+    d.selected=null; renderFiles(id);
+  }
+  else if(action==="fileRefresh") renderFiles(id);
+  else if(action==="fileNewFolder"){
+    const d=state.windows[id];
+    let name=prompt("نام پوشه جدید:", state.mode==="exam"?"LinuxClass":"New Folder");
+    if(!name) return;
+    const p=joinPath(d.path,name);
+    FS[p]={type:"dir",icon:"📁"};
+    if(d.path==="/home/student/Documents" && name==="LinuxClass") award("createFolder");
+    d.selected=p; renderFiles(id);
+  }
+  else if(action==="fileMoveTrash"){
+    const d=state.windows[id];
+    if(!d.selected || !FS[d.selected]) return toast("ابتدا یک فایل یا پوشه را انتخاب کنید.");
+    trash[d.selected]=FS[d.selected];
+    delete FS[d.selected];
+    if(d.selected.endsWith("/LinuxClass")) award("trash");
+    d.selected=null; renderFiles(id);
+  }
+  else if(action==="fileEmptyTrash"){
+    trash={};
+    award("emptyTrash");
+    renderFiles(id);
+  }
+  else if(action==="fileNewDoc"){
+    const d=state.windows[id];
+    if(!state.templateCreated) return toast("ابتدا در Writer قالب NewWordFile را بسازید.");
+    const p=joinPath(d.path,"NewWordFile copy.odt");
+    FS[p]={type:"file",icon:"📝",content:"Created from template"};
+    award("template");
+    renderFiles(id);
+  }
+  else if(action==="settingsTab"){ state.windows[id].tab=el.dataset.tab; renderSettings(id); }
+  else if(action==="showKeyboardAdd") showKeyboardAdd(id);
+  else if(action==="addPersianKeyboard"){
+    if(!state.keyboard.includes("Persian")) state.keyboard.push("Persian");
+    award("persianKeyboard");
+    closeModal();
+    Object.keys(state.windows).forEach(w=>{ if(state.windows[w].app==="settings") renderSettings(w); });
+  }
+  else if(action==="setWallpaper"){
+    state.wallpaper=el.dataset.wallpaper;
+    $("#desktop").dataset.wallpaper=state.wallpaper;
+    award("background");
+  }
+  else if(action==="applyResolution"){
+    const sel=$("#resolutionSelect");
+    if(sel) state.resolution=sel.value;
+    award("resolution");
+    renderSettings(id);
+  }
+  else if(action==="goVSPage"){ state.windows[id].url="https://code.visualstudio.com/download"; renderFirefox(id); }
+  else if(action==="browserGo"){
+    const url=$("#url-"+id).value;
+    state.windows[id].url=url;
+    if(url.includes("code.visualstudio.com/download")) award("firefox");
+    renderFirefox(id);
+  }
+  else if(action==="downloadVS"){
+    FS["/home/student/Downloads/code_amd64.deb"]={type:"file",icon:"📦",content:"VS Code Debian installer"};
+    toast("فایل code_amd64.deb در Downloads ذخیره شد.");
+    award("firefox");
+  }
+  else if(action==="writerSaveTemplate"){
+    FS["/home/student/Templates/NewWordFile"]={type:"file",icon:"📝",content:"LibreOffice Writer template"};
+    state.templateCreated=true;
+    award("template");
+    toast("قالب NewWordFile در Templates ذخیره شد.");
+  }
+  else if(action==="writerUseFont"){
+    if(state.fontInstalled){ award("font"); toast("متن با فونت جدید نمایش داده شد."); }
+    else toast("ابتدا فونت را از USB نصب کنید.");
+    renderWriter(id);
+  }
+  else if(action==="installGame"){
+    state.installed.nsnake=true;
+    toast("بازی nsnake نصب شد.");
+  }
+  else if(action==="synReload"){ state.windows[id].loaded=true; renderSynaptic(id); }
+  else if(action==="synSearch"){ state.windows[id].search=$("#synSearch").value; renderSynaptic(id); }
+  else if(action==="markPackage"){
+    if(!state.windows[id].loaded) return toast("ابتدا Reload را بزنید.");
+    if(!state.installed[el.dataset.package]){
+      state.windows[id].marked=el.dataset.package;
+      renderSynaptic(id);
+    }
+  }
+  else if(action==="synApply"){
+    const pkg=state.windows[id].marked;
+    if(!pkg) return toast("ابتدا یک بسته را Mark For Installation کنید.");
+    state.installed[pkg]=true;
+    state.windows[id].marked=null;
+    if(pkg==="idle") award("synaptic");
+    toast(pkg+" نصب شد.");
+    renderSynaptic(id);
+  }
+  else if(action==="connectUsb"){
+    state.usbConnected=true;
+    award("usb");
+    closeModal();
+    toast("فلش به ماشین مجازی دبیان متصل شد.");
+    Object.keys(state.windows).forEach(w=>{ if(state.windows[w].app==="files"||state.windows[w].app==="disks") renderWindow(w); });
+  }
+  else if(action==="showUsbDialog") showUsbDialog();
+  else if(action==="showPower") showPower();
+  else if(action==="fakePower"){ toast(el.dataset.msg); closeModal(); }
+  else if(action==="openQuiz") showQuiz();
+  else if(action==="submitQuiz") submitQuiz();
+  else if(action==="closeModal") closeModal();
+  else if(action==="finalReport") finalReport();
+  else if(action==="downloadReport") downloadReport();
+  else if(action==="resetSim") location.reload();
+  else if(action==="nanoSave"){
+    const d=state.windows[id];
+    const file=d.nanoFile || "file1.txt";
+    const p=joinPath(state.cwd,file);
+    FS[p]={type:"file",icon:"📄",content:$("#nanoText-"+id).value};
+    if(file==="file1.txt") award("nanoRm");
+    toast("فایل ذخیره شد.");
+  }
+  else if(action==="nanoExit"){
+    const d=state.windows[id];
+    d.termOutput += "nano exited\\n";
+    renderTerminal(id);
+  }
+  else if(action==="calcKey"){
+    const d=state.windows[id];
+    const k=el.dataset.key;
+    if(k==="C") d.calc="";
+    else if(k==="="){ try{ d.calc=String(Function("return ("+d.calc+")")()); }catch{ d.calc="Error"; } }
+    else d.calc=(d.calc||"")+k;
+    renderCalculator(id);
+  }
+  else if(action==="gameAction") toast("بازی اجرا شد.");
+});
+
+document.addEventListener("keydown", e=>{
+  if(e.key==="Enter" && document.activeElement?.classList.contains("term-input")){
+    const input=document.activeElement;
+    const id=input.id.replace("termInput-","");
+    const cmd=input.value;
+    input.value="";
+    runCommand(id,cmd);
+  }
+  if(e.key==="Enter" && document.activeElement?.id==="password") login();
+  if(e.key===" " && e.metaKey){
+    toast("زبان ورودی با WinKey + Space تغییر کرد.");
+  }
+});
+
+$("#appSearch").addEventListener("input", e=>renderApps(e.target.value));
+
+function installFont(){
+  state.fontInstalled=true;
+  award("font");
+  showModal(`
+    <h2>Font Viewer</h2>
+    <p>فونت Iran Nastaliq.ttf شناسایی شد.</p>
+    <div class="card" style="font-size:28px;text-align:center">نمونه متن فارسی</div>
+    <button class="blue-btn" data-action="closeModal">Install انجام شد</button>
+  `);
+}
+
+window.addEventListener("load", ()=>{
+  renderTasks();
+  updateCoach("desktop");
+});
+</script>
+</body>
+</html>
