@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون تعاملی - رابط کاربری گرافیکی لینوکس دبیان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#0f172a;
+    --bg2:#1e293b;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --brand:#2563eb;
+    --brand-dark:#1d4ed8;
+    --ok:#16a34a;
+    --bad:#dc2626;
+    --warn:#d97706;
+    --soft:#f1f5f9;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+    background:radial-gradient(1200px 600px at 100% 0%, #1e3a8a 0%, transparent 55%),
+               radial-gradient(900px 500px at 0% 100%, #3730a3 0%, transparent 55%),
+               linear-gradient(160deg, var(--bg1), var(--bg2));
+    min-height:100vh;
+    color:var(--ink);
+    padding:14px;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+  }
+  .wrap{width:100%; max-width:760px;}
+  .card{
+    background:var(--card);
+    border-radius:22px;
+    box-shadow:0 20px 50px rgba(2,6,23,.35);
+    padding:22px;
+    margin-bottom:14px;
+  }
+  h1{font-size:1.35rem; margin:0 0 6px; line-height:1.6;}
+  h2{font-size:1.08rem; margin:0 0 12px; line-height:1.7;}
+  p{line-height:1.9; margin:0 0 10px;}
+  .muted{color:var(--muted); font-size:.86rem; line-height:1.8;}
+  .badge{
+    display:inline-block; background:#e0e7ff; color:#3730a3;
+    padding:4px 12px; border-radius:999px; font-size:.76rem; font-weight:700;
+    margin-bottom:10px;
+  }
+  .intro-list{margin:0 0 16px; padding-inline-start:20px; color:#334155; line-height:2; font-size:.92rem;}
+  label.field{display:block; font-weight:700; font-size:.92rem; margin-bottom:8px;}
+  input[type=text]{
+    width:100%; padding:14px 16px; border:2px solid var(--line); border-radius:14px;
+    font-family:inherit; font-size:1rem; background:var(--soft); color:var(--ink);
+    transition:border-color .15s, background .15s;
+  }
+  input[type=text]:focus{outline:none; border-color:var(--brand); background:#fff;}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    border:none; border-radius:14px; cursor:pointer;
+    font-family:inherit; font-weight:700; font-size:.95rem;
+    padding:13px 22px; background:var(--brand); color:#fff;
+    transition:transform .08s, background .15s, opacity .15s;
+  }
+  .btn:hover{background:var(--brand-dark);}
+  .btn:active{transform:scale(.98);}
+  .btn[disabled]{opacity:.45; cursor:not-allowed;}
+  .btn.ghost{background:var(--soft); color:#334155;}
+  .btn.ghost:hover{background:#e2e8f0;}
+  .btn.full{width:100%; margin-top:16px;}
+  .btn.danger{background:var(--bad);}
+  .btn.danger:hover{background:#b91c1c;}
+  .row{display:flex; gap:10px; flex-wrap:wrap;}
+  .row.between{justify-content:space-between; align-items:center;}
+
+  /* header of exam */
+  .topbar{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    margin-bottom:14px; flex-wrap:wrap;
+  }
+  .pill{
+    background:rgba(255,255,255,.12); color:#e2e8f0; border:1px solid rgba(255,255,255,.18);
+    padding:7px 14px; border-radius:999px; font-size:.8rem; font-weight:700;
+  }
+  .timer{
+    background:#fff; color:var(--brand-dark); padding:8px 16px; border-radius:999px;
+    font-weight:800; font-size:.95rem; font-variant-numeric:tabular-nums;
+    box-shadow:0 6px 18px rgba(2,6,23,.25);
+  }
+  .timer.low{color:#fff; background:var(--bad);}
+  .progress{height:9px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-bottom:18px;}
+  .progress > i{display:block; height:100%; width:0%; background:linear-gradient(90deg,#2563eb,#7c3aed); transition:width .25s;}
+
+  .qmeta{display:flex; justify-content:space-between; align-items:center; font-size:.78rem; color:var(--muted); margin-bottom:8px; font-weight:700;}
+  .qtext{font-size:1.05rem; font-weight:700; line-height:1.95; margin:0 0 4px;}
+  .qhelp{font-size:.82rem; color:var(--muted); margin:0 0 14px; line-height:1.8;}
+
+  .opts{display:flex; flex-direction:column; gap:10px; margin-top:6px;}
+  .opt{
+    display:flex; align-items:flex-start; gap:12px;
+    border:2px solid var(--line); background:#fff; border-radius:14px;
+    padding:13px 15px; cursor:pointer; font-family:inherit;
+    font-size:.94rem; line-height:1.8; text-align:start; width:100%;
+    transition:border-color .12s, background .12s;
+  }
+  .opt:hover{border-color:#bfdbfe; background:#f8fbff;}
+  .opt.sel{border-color:var(--brand); background:#eff6ff;}
+  .opt .mark{
+    flex:0 0 auto; width:24px; height:24px; border-radius:8px; border:2px solid #cbd5e1;
+    display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:800; color:var(--brand);
+  }
+  .opt.sel .mark{border-color:var(--brand); background:var(--brand); color:#fff;}
+
+  .tfrow{display:flex; gap:12px; margin-top:6px;}
+  .tfrow .opt{justify-content:center; text-align:center; padding:18px 10px; font-weight:700;}
+
+  .match-row{
+    display:grid; grid-template-columns:1fr; gap:6px;
+    padding:12px; border:2px solid var(--line); border-radius:14px; margin-bottom:10px; background:#fff;
+  }
+  .match-row .lbl{font-weight:700; font-size:.92rem;}
+  select{
+    width:100%; padding:11px 12px; border-radius:11px; border:2px solid var(--line);
+    font-family:inherit; font-size:.9rem; background:var(--soft); color:var(--ink);
+  }
+  select:focus{outline:none; border-color:var(--brand);}
+  select.filled{border-color:#bfdbfe; background:#eff6ff;}
+
+  .order-item{
+    display:flex; align-items:center; gap:10px; padding:11px 12px;
+    border:2px solid var(--line); border-radius:13px; background:#fff; margin-bottom:9px;
+  }
+  .order-item .num{
+    flex:0 0 auto; width:26px; height:26px; border-radius:8px; background:#e0e7ff; color:#3730a3;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.8rem;
+  }
+  .order-item .txt{flex:1 1 auto; font-size:.9rem; line-height:1.7;}
+  .arrows{display:flex; gap:6px;}
+  .arrows button{
+    width:34px; height:34px; border-radius:9px; border:2px solid var(--line); background:#fff;
+    cursor:pointer; font-size:.9rem; color:#334155; line-height:1;
+  }
+  .arrows button:hover{border-color:#bfdbfe; background:#f8fbff;}
+  .arrows button[disabled]{opacity:.35; cursor:not-allowed;}
+
+  .navrow{display:flex; gap:10px; margin-top:20px;}
+  .navrow .btn{flex:1 1 auto;}
+  .dots{display:flex; flex-wrap:wrap; gap:6px; margin-top:14px;}
+  .dot{
+    width:26px; height:26px; border-radius:8px; border:2px solid var(--line); background:#fff;
+    font-size:.72rem; font-weight:800; color:var(--muted); cursor:pointer; font-family:inherit;
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .dot.done{background:#dcfce7; border-color:#86efac; color:#15803d;}
+  .dot.cur{border-color:var(--brand); color:var(--brand); background:#eff6ff;}
+
+  .notice{
+    background:#fef3c7; color:#92400e; border:1px solid #fcd34d;
+    border-radius:14px; padding:12px 14px; font-size:.85rem; line-height:1.8; margin-bottom:14px;
+  }
+  .notice.bad{background:#fee2e2; border-color:#fca5a5; color:#991b1b;}
+
+  /* result */
+  .score-hero{
+    text-align:center; padding:24px 16px; border-radius:18px;
+    background:linear-gradient(135deg,#1e3a8a,#4c1d95); color:#fff; margin-bottom:18px;
+  }
+  .score-hero .name{font-size:1.2rem; font-weight:800; margin-bottom:4px;}
+  .score-hero .big{font-size:3rem; font-weight:800; line-height:1.2; margin:6px 0;}
+  .score-hero .big span{font-size:1.1rem; font-weight:700; opacity:.8;}
+  .score-hero .sub{font-size:.85rem; opacity:.9;}
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:18px;}
+  .stat{background:var(--soft); border-radius:14px; padding:12px 8px; text-align:center;}
+  .stat b{display:block; font-size:1.15rem; color:var(--brand-dark);}
+  .stat span{font-size:.72rem; color:var(--muted);}
+  .review{display:flex; flex-direction:column; gap:8px;}
+  .rev-item{border:1px solid var(--line); border-radius:13px; padding:11px 13px; background:#fff;}
+  .rev-item.ok{border-color:#bbf7d0; background:#f0fdf4;}
+  .rev-item.no{border-color:#fecaca; background:#fef2f2;}
+  .rev-head{display:flex; justify-content:space-between; gap:8px; font-size:.82rem; font-weight:700; margin-bottom:4px;}
+  .rev-q{font-size:.85rem; line-height:1.8; color:#334155;}
+  .rev-a{font-size:.78rem; color:var(--muted); margin-top:4px; line-height:1.8;}
+  .rev-a b{color:#15803d;}
+  .hidden{display:none !important;}
+  @media (max-width:480px){
+    body{padding:10px;}
+    .card{padding:16px; border-radius:18px;}
+    h1{font-size:1.15rem;}
+    .qtext{font-size:.98rem;}
+    .opt{font-size:.88rem; padding:12px;}
+    .score-hero .big{font-size:2.4rem;}
+    .stats{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ START ============ -->
+  <section id="screen-start" class="card">
+    <span class="badge">پودمان دوم · نصب سیستم‌عامل لینوکس</span>
+    <h1>آزمون تعاملی رابط کاربری گرافیکی دبیان</h1>
+    <p class="muted">از ابتدای پودمان تا مبحث «مجموعه برنامه‌های Open Office در لینوکس»</p>
+    <ul class="intro-list">
+      <li>۲۰ سوال، شامل تستی، درست/نادرست، جای خالی، چندگزینه‌ای، تطبیق و مرتب‌سازی</li>
+      <li>نمره کل: ۱۰ (هر سوال ۰٫۵ نمره)</li>
+      <li>زمان: ۳۰ دقیقه</li>
+      <li>ترتیب سوالات برای هر نفر تصادفی است</li>
+      <li>اگر از صفحه آزمون خارج شوید، آزمون به پایان می‌رسد</li>
+    </ul>
+    <label class="field" for="studentName">نام و نام خانوادگی دانش‌آموز</label>
+    <input type="text" id="studentName" placeholder="مثال: زهرا محمدی" autocomplete="off" maxlength="40">
+    <button class="btn full" id="startBtn" disabled>شروع آزمون</button>
+  </section>
+
+  <!-- ============ EXAM ============ -->
+  <section id="screen-exam" class="hidden">
+    <div class="topbar">
+      <span class="pill" id="whoami">دانش‌آموز</span>
+      <span class="timer" id="timer">۳۰:۰۰</span>
+    </div>
+    <div class="card">
+      <div class="progress"><i id="progressBar"></i></div>
+      <div class="qmeta">
+        <span id="qCounter">سوال ۱ از ۲۰</span>
+        <span id="qType">تستی</span>
+      </div>
+      <div id="qBody"></div>
+      <div class="navrow">
+        <button class="btn ghost" id="prevBtn">قبلی</button>
+        <button class="btn" id="nextBtn">بعدی</button>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+    <button class="btn danger full" id="finishBtn">پایان آزمون و مشاهده کارنامه</button>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="screen-result" class="hidden">
+    <div class="card">
+      <div id="endNotice"></div>
+      <div class="score-hero">
+        <div class="name" id="resName">—</div>
+        <div class="big" id="resScore">۰ <span>/ ۱۰</span></div>
+        <div class="sub" id="resPercent">۰٪ پاسخ صحیح</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="statCorrect">۰</b><span>پاسخ صحیح</span></div>
+        <div class="stat"><b id="statWrong">۰</b><span>پاسخ نادرست</span></div>
+        <div class="stat"><b id="statTime">۰</b><span>دقیقه صرف‌شده</span></div>
+      </div>
+      <h2>کارنامه و پاسخ‌ها</h2>
+      <div class="review" id="review"></div>
+      <button class="btn full" id="retryBtn">آزمون مجدد با همین نام</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   بانک سوالات — فقط از بخش درخواستی کتاب
+   ============================================================ */
+const RAW_QUESTIONS = [
+  /* 1 */
+  { type:'mcq',
+    q:'نوار بالایی صفحه (Top bar) در دسکتاپ گنوم شامل کدام بخش‌ها است؟',
+    options:[
+      'سه بخش: دکمه Activities، سینی پیام‌ها (Messaging Tray) و محدوده وضعیت سیستم (System Status Area)',
+      'دو بخش: منوی Start و نوار وظیفه',
+      'چهار بخش: منوی فایل، ویرایش، نمایش و راهنما',
+      'یک بخش: فقط ساعت و تاریخ'
+    ], answer:0 },
+  /* 2 */
+  { type:'tf',
+    q:'برای دیدن برنامه‌های نصب‌شده در گنوم روی گزینه Activities کلیک می‌کنیم.',
+    answer:true },
+  /* 3 */
+  { type:'short',
+    q:'پوشه‌ای که برای هر کاربر اختصاصی است و فایل‌های شخصی او در آن قرار می‌گیرد چه نام دارد؟',
+    help:'نام انگلیسی یا فارسی آن را بنویسید.',
+    answers:['home','home folder','پوشه خانگی','خانه','هوم','هوم فولدر'] },
+  /* 4 */
+  { type:'mcq',
+    q:'در پوشه خانگی، کدام پوشه برای نگهداری اسناد کاربر در نظر گرفته شده است؟',
+    options:['Documents','Music','Videos','Downloads'], answer:0 },
+  /* 5 */
+  { type:'order',
+    q:'مراحل خاموش کردن دبیان از محیط گرافیکی را به ترتیب صحیح بچینید.',
+    items:[
+      'کلیک روی محدوده وضعیت سیستم (سمت راست بالای صفحه)',
+      'کلیک روی گزینه Power',
+      'انتخاب گزینه Power off…',
+      'تأیید کردن خاموش شدن'
+    ] },
+  /* 6 */
+  { type:'tf',
+    q:'گزینه Move to Trash یک پوشه را برای همیشه و کامل حذف می‌کند.',
+    answer:false },
+  /* 7 */
+  { type:'mcq',
+    q:'برای خالی کردن سطل بازیافت (حذف کامل موارد منتقل‌شده) کدام گزینه را انتخاب می‌کنیم؟',
+    options:['Empty Trash','Move to Trash','New Folder','Show Applications'], answer:0 },
+  /* 8 */
+  { type:'short',
+    q:'بالاترین سطح فایل سیستم در لینوکس (ریشه) با چه نشانه‌ای نمایش داده می‌شود؟',
+    help:'فقط نشانه آن را بنویسید.',
+    answers:['/','ریشه','root','root directory'] },
+  /* 9 */
+  { type:'tf',
+    q:'در لینوکس به پوشه‌ها شاخه یا Directory گفته می‌شود.',
+    answer:true },
+  /* 10 */
+  { type:'mcq',
+    q:'در فایل سیستم، عبارت FAT مخفف چیست؟',
+    options:['File Allocation Table','Fast Access Table','File Area Type','Folder Access Tree'], answer:0 },
+  /* 11 */
+  { type:'match',
+    q:'هر پوشه در پوشه خانگی را به کاربرد آن وصل کنید.',
+    pairs:[
+      ['Desktop','محتوای میز کار'],
+      ['Documents','نگهداری اسناد کاربر'],
+      ['Downloads','فایل‌های دانلودشده از اینترنت'],
+      ['Music','فایل‌های صوتی کاربر'],
+      ['Templates','قالب‌های آماده برای ساخت فایل جدید']
+    ] },
+  /* 12 */
+  { type:'multi',
+    q:'کدام موارد از انواع فایل سیستم در لینوکس هستند؟ (چند گزینه صحیح است)',
+    options:['ext4','Btrfs','XFS','NTFS','FAT32','ReFS'],
+    answers:[0,1,2] },
+  /* 13 */
+  { type:'short',
+    q:'شاخه‌ای که یک حافظه مثل فلش به آن متصل می‌شود چه نام دارد؟',
+    help:'اصطلاح کتاب را بنویسید.',
+    answers:['نقطه اتصال','mount point','mountpoint','نقطهٔ اتصال','نقطه ی اتصال'] },
+  /* 14 */
+  { type:'mcq',
+    q:'برای افزودن صفحه‌کلید پارسی در دبیان، از کدام مسیر تنظیمات استفاده می‌کنیم؟',
+    options:[
+      'Settings ← Keyboard ← Input Sources ← +',
+      'Settings ← Displays ← Resolution',
+      'Settings ← Appearance ← Background',
+      'Files ← Home ← Templates'
+    ], answer:0 },
+  /* 15 */
+  { type:'tf',
+    q:'با کلید ترکیبی Winkey + Space می‌توان زبان ورودی صفحه‌کلید را تغییر داد.',
+    answer:true },
+  /* 16 */
+  { type:'mcq',
+    q:'در کتاب، کدام مرورگر از منوی Dock در دبیان اجرا می‌شود؟',
+    options:['Firefox','Google Chrome','Opera','Microsoft Edge'], answer:0 },
+  /* 17 */
+  { type:'multi',
+    q:'کدام بازی‌ها در فعالیت‌های دبیان این درس آمده است؟ (چند گزینه صحیح است)',
+    options:['Chess','Mines','Sudoku','Light Off','Calculator','Disks'],
+    answers:[0,1,2,3] },
+  /* 18 */
+  { type:'short',
+    q:'برای تغییر تصویر پس‌زمینه دسکتاپ، بعد از کلیک راست روی دسکتاپ کدام گزینه را انتخاب می‌کنیم؟',
+    help:'نام انگلیسی گزینه را بنویسید.',
+    answers:['change background','changebackground','تغییر تصویر پس زمینه','تغییر پس زمینه','background'] },
+  /* 19 */
+  { type:'mcq',
+    q:'تنظیم وضوح صفحه نمایش (Resolution) در کدام بخش تنظیمات دبیان انجام می‌شود؟',
+    options:['Displays','Keyboard','Appearance','Input Sources'], answer:0 },
+  /* 20 */
+  { type:'tf',
+    q:'پوشه Public در صورت فعال بودن امکان اشتراک فایل و پوشه برای دیگران را فراهم می‌کند.',
+    answer:true }
+];
+
+const TOTAL_POINTS = 10;
+const DURATION_SEC = 30 * 60;
+const FA = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+const toFa = n => String(n).replace(/\d/g, d => FA[+d]);
+
+/* ---------- helpers ---------- */
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function normalize(s){
+  return String(s ?? '')
+    .replace(/\u200c|\s+/g, '')
+    .replace(/ي/g, 'ی').replace(/ك/g, 'ک')
+    .replace(/[ًٌٍَُِّْ]/g, '')
+    .toLowerCase();
+}
+function isIdentity(a){ return a.every((v, i) => v === i); }
+
+/* ---------- state ---------- */
+let student = '';
+let questions = [];
+let answers = [];
+let current = 0;
+let remaining = DURATION_SEC;
+let tickId = null;
+let examActive = false;
+
+const $ = id => document.getElementById(id);
+
+/* ---------- prepare question runtime copy ---------- */
+function prepareQuestion(raw){
+  const q = JSON.parse(JSON.stringify(raw));
+  if (q.type === 'mcq'){
+    const opts = q.options.map((t, i) => ({ t, ok: i === q.answer }));
+    const mixed = shuffle(opts);
+    q.options = mixed.map(o => o.t);
+    q.answer = mixed.findIndex(o => o.ok);
+  }
+  if (q.type === 'match'){
+    q._rights = shuffle(q.pairs.map(p => p[1]));
+  }
+  if (q.type === 'order'){
+    do { q._order = shuffle(q.items.map((_, i) => i)); } while (isIdentity(q._order));
+  }
+  return q;
+}
+function emptyAnswer(q){
+  if (q.type === 'multi') return [];
+  if (q.type === 'match') return q.pairs.map(() => null);
+  if (q.type === 'order') return q._order.slice();
+  return null;
+}
+function isAnswered(q, a){
+  if (a === null || a === undefined) return false;
+  if (q.type === 'match') return a.every(v => v !== null);
+  if (q.type === 'multi') return a.length > 0;
+  if (q.type === 'short') return String(a).trim().length > 0;
+  return true;
+}
+
+/* ---------- start ---------- */
+$('studentName').addEventListener('input', e => {
+  $('startBtn').disabled = e.target.value.trim().length < 2;
+});
+$('startBtn').addEventListener('click', startExam);
+
+function startExam(){
+  student = $('studentName').value.trim();
+  if (student.length < 2) return;
+  questions = shuffle(RAW_QUESTIONS).map(prepareQuestion);
+  answers = questions.map(emptyAnswer);
+  current = 0;
+  remaining = DURATION_SEC;
+  examActive = true;
+
+  $('screen-start').classList.add('hidden');
+  $('screen-result').classList.add('hidden');
+  $('screen-exam').classList.remove('hidden');
+  $('whoami').textContent = student;
+
+  buildDots();
+  renderQuestion();
+  updateTimerView();
+  clearInterval(tickId);
+  tickId = setInterval(() => {
+    remaining--;
+    updateTimerView();
+    if (remaining <= 0) finishExam('time');
+  }, 1000);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateTimerView(){
+  const m = Math.max(0, Math.floor(remaining / 60));
+  const s = Math.max(0, remaining % 60);
+  const t = $('timer');
+  t.textContent = toFa(m).padStart(2, '۰') + ':' + toFa(s).padStart(2, '۰');
+  t.classList.toggle('low', remaining <= 300);
+}
+
+/* ---------- dots ---------- */
+function buildDots(){
+  const box = $('dots');
+  box.innerHTML = '';
+  questions.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'dot';
+    b.textContent = toFa(i + 1);
+    b.addEventListener('click', () => { current = i; renderQuestion(); });
+    box.appendChild(b);
+  });
+}
+function refreshDots(){
+  [...$('dots').children].forEach((b, i) => {
+    b.className = 'dot' +
+      (i === current ? ' cur' : '') +
+      (isAnswered(questions[i], answers[i]) ? ' done' : '');
+  });
+}
+
+/* ---------- render one question ---------- */
+function renderQuestion(){
+  const q = questions[current];
+  const a = answers[current];
+
+  $('qCounter').textContent = 'سوال ' + toFa(current + 1) + ' از ' + toFa(questions.length);
+  const typeLabels = { mcq:'تستی', tf:'درست / نادرست', short:'جای خالی', multi:'چندگزینه‌ای', match:'تطبیق', order:'مرتب‌سازی' };
+  $('qType').textContent = typeLabels[q.type];
+  $('progressBar').style.width = ((current) / questions.length * 100) + '%';
+
+  const body = $('qBody');
+  body.innerHTML = '';
+  const title = document.createElement('p');
+  title.className = 'qtext';
+  title.textContent = (toFa(current + 1)) + '. ' + q.q;
+  body.appendChild(title);
+
+  if (q.help){
+    const h = document.createElement('p');
+    h.className = 'qhelp';
+    h.textContent = q.help;
+    body.appendChild(h);
+  }
+
+  if (q.type === 'mcq' || q.type === 'multi'){
+    if (q.type === 'multi'){
+      const h = document.createElement('p');
+      h.className = 'qhelp';
+      h.textContent = 'می‌توانید بیش از یک گزینه را انتخاب کنید.';
+      body.appendChild(h);
+    }
+    const box = document.createElement('div');
+    box.className = 'opts';
+    q.options.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      const chosen = q.type === 'mcq' ? a === i : a.includes(i);
+      if (chosen) b.classList.add('sel');
+      const mark = document.createElement('span');
+      mark.className = 'mark';
+      mark.textContent = q.type === 'mcq' ? (chosen ? '✓' : '') : (chosen ? '✓' : '');
+      const txt = document.createElement('span');
+      txt.textContent = opt;
+      b.appendChild(mark);
+      b.appendChild(txt);
+      b.addEventListener('click', () => {
+        if (q.type === 'mcq') answers[current] = i;
+        else {
+          const arr = answers[current].slice();
+          const idx = arr.indexOf(i);
+          if (idx >= 0) arr.splice(idx, 1); else arr.push(i);
+          answers[current] = arr;
+        }
+        renderQuestion();
+      });
+      box.appendChild(b);
+    });
+    body.appendChild(box);
+  }
+
+  else if (q.type === 'tf'){
+    const box = document.createElement('div');
+    box.className = 'tfrow';
+    [{ v:true, t:'درست' }, { v:false, t:'نادرست' }].forEach(o => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt' + (a === o.v ? ' sel' : '');
+      b.textContent = o.t;
+      b.addEventListener('click', () => { answers[current] = o.v; renderQuestion(); });
+      box.appendChild(b);
+    });
+    body.appendChild(box);
+  }
+
+  else if (q.type === 'short'){
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = 'پاسخ خود را بنویسید...';
+    inp.autocomplete = 'off';
+    inp.value = a ?? '';
+    inp.addEventListener('input', () => { answers[current] = inp.value; refreshDots(); });
+    body.appendChild(inp);
+  }
+
+  else if (q.type === 'match'){
+    const rightOptions = q._rights;
+    q.pairs.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'match-row';
+      const lbl = document.createElement('div');
+      lbl.className = 'lbl';
+      lbl.textContent = toFa(i + 1) + ') ' + p[0];
+      const sel = document.createElement('select');
+      sel.innerHTML = '<option value="">— انتخاب کنید —</option>' +
+        rightOptions.map((r, ri) => `<option value="${ri}">${r}</option>`).join('');
+      if (a[i] !== null && a[i] !== undefined){
+        sel.value = a[i];
+        sel.classList.add('filled');
+      }
+      sel.addEventListener('change', () => {
+        const arr = answers[current].slice();
+        arr[i] = sel.value === '' ? null : Number(sel.value);
+        answers[current] = arr;
+        sel.classList.toggle('filled', sel.value !== '');
+        refreshDots();
+      });
+      row.appendChild(lbl);
+      row.appendChild(sel);
+      body.appendChild(row);
+    });
+  }
+
+  else if (q.type === 'order'){
+    const h = document.createElement('p');
+    h.className = 'qhelp';
+    h.textContent = 'با دکمه‌های فلش، ترتیب درست را بسازید.';
+    body.appendChild(h);
+    const list = a.slice();
+    list.forEach((itemIdx, pos) => {
+      const row = document.createElement('div');
+      row.className = 'order-item';
+      const num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = toFa(pos + 1);
+      const txt = document.createElement('span');
+      txt.className = 'txt';
+      txt.textContent = q.items[itemIdx];
+      const arrows = document.createElement('div');
+      arrows.className = 'arrows';
+      const up = document.createElement('button');
+      up.type = 'button'; up.textContent = '↑'; up.disabled = pos === 0;
+      up.addEventListener('click', () => swap(pos, pos - 1));
+      const dn = document.createElement('button');
+      dn.type = 'button'; dn.textContent = '↓'; dn.disabled = pos === list.length - 1;
+      dn.addEventListener('click', () => swap(pos, pos + 1));
+      function swap(x, y){
+        const copy = answers[current].slice();
+        [copy[x], copy[y]] = [copy[y], copy[x]];
+        answers[current] = copy;
+        renderQuestion();
+      }
+      arrows.appendChild(up);
+      arrows.appendChild(dn);
+      row.appendChild(num);
+      row.appendChild(txt);
+      row.appendChild(arrows);
+      body.appendChild(row);
+    });
+  }
+
+  $('prevBtn').disabled = current === 0;
+  $('nextBtn').textContent = current === questions.length - 1 ? 'سوال آخر' : 'بعدی';
+  $('nextBtn').disabled = current === questions.length - 1;
+  refreshDots();
+}
+
+$('prevBtn').addEventListener('click', () => {
+  if (current > 0){ current--; renderQuestion(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+});
+$('nextBtn').addEventListener('click', () => {
+  if (current < questions.length - 1){ current++; renderQuestion(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+});
+$('finishBtn').addEventListener('click', () => {
+  const unanswered = questions.filter((q, i) => !isAnswered(q, answers[i])).length;
+  const msg = unanswered > 0
+    ? 'شما به ' + toFa(unanswered) + ' سوال پاسخ نداده‌اید. باز هم پایان آزمون را تأیید می‌کنید؟'
+    : 'آزمون به پایان برسد و کارنامه نمایش داده شود؟';
+  if (confirm(msg)) finishExam('manual');
+});
+
+/* ---------- leaving the page ends the exam ---------- */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && examActive) finishExam('exit');
+});
+window.addEventListener('pagehide', () => {
+  if (examActive) finishExam('pagehide');
+});
+window.addEventListener('beforeunload', e => {
+  if (examActive){ e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ---------- grading ---------- */
+function gradeOne(q, a){
+  switch (q.type){
+    case 'mcq':   return a === q.answer;
+    case 'tf':    return a === q.answer;
+    case 'short': {
+      if (a === null) return false;
+      const n = normalize(a);
+      return q.answers.some(x => normalize(x) === n);
+    }
+    case 'multi': {
+      if (!Array.isArray(a)) return false;
+      const want = q.answers.slice().sort().join(',');
+      const got = a.slice().sort().join(',');
+      return want === got && a.length > 0;
+    }
+    case 'match': {
+      if (!Array.isArray(a) || a.some(v => v === null)) return false;
+      return q.pairs.every((p, i) => q._rights[a[i]] === p[1]);
+    }
+    case 'order': {
+      if (!Array.isArray(a)) return false;
+      return a.every((v, i) => v === i);
+    }
+  }
+  return false;
+}
+
+function correctTextOf(q){
+  switch (q.type){
+    case 'mcq': return q.options[q.answer];
+    case 'tf':  return q.answer ? 'درست' : 'نادرست';
+    case 'short': return q.answers[0];
+    case 'multi': return q.answers.map(i => q.options[i]).join('، ');
+    case 'match': return q.pairs.map(p => p[0] + ': ' + p[1]).join(' | ');
+    case 'order': return q.items.join(' ← ');
+  }
+  return '';
+}
+function studentTextOf(q, a){
+  if (!isAnswered(q, a)) return 'بدون پاسخ';
+  switch (q.type){
+    case 'mcq': return q.options[a];
+    case 'tf':  return a ? 'درست' : 'نادرست';
+    case 'short': return a;
+    case 'multi': return a.map(i => q.options[i]).join('، ');
+    case 'match': return q.pairs.map((p, i) => p[0] + ': ' + q._rights[a[i]]).join(' | ');
+    case 'order': return a.map(i => q.items[i]).join(' ← ');
+  }
+  return '';
+}
+
+/* ---------- finish ---------- */
+function finishExam(reason){
+  if (!examActive) return;
+  examActive = false;
+  clearInterval(tickId);
+  window.removeEventListener('beforeunload', () => {});
+
+  const perQ = TOTAL_POINTS / questions.length;
+  let correct = 0;
+  questions.forEach((q, i) => { if (gradeOne(q, answers[i])) correct++; });
+  const wrong = questions.length - correct;
+  const score = Math.round(correct * perQ * 100) / 100;
+  const percent = Math.round(correct / questions.length * 100);
+  const usedMin = Math.max(1, Math.round((DURATION_SEC - remaining) / 60));
+
+  $('screen-exam').classList.add('hidden');
+  $('screen-result').classList.remove('hidden');
+
+  const notice = $('endNotice');
+  const messages = {
+    exit: 'آزمون به دلیل خروج از صفحه (تغییر تب یا کوچک کردن پنجره) به پایان رسید و پاسخ‌های ثبت‌شده ارزش‌یابی شدند.',
+    pagehide: 'آزمون به دلیل خارج شدن از صفحه به پایان رسید.',
+    time: 'زمان ۳۰ دقیقه‌ای آزمون به پایان رسید.',
+    manual: 'آزمون با درخواست شما به پایان رسید.'
+  };
+  notice.innerHTML = '';
+  if (messages[reason]){
+    const d = document.createElement('div');
+    d.className = 'notice' + (reason === 'exit' || reason === 'pagehide' ? ' bad' : '');
+    d.textContent = messages[reason];
+    notice.appendChild(d);
+  }
+
+  $('resName').textContent = student;
+  $('resScore').innerHTML = toFa(score) + ' <span>/ ۱۰</span>';
+  $('resPercent').textContent = toFa(percent) + '٪ پاسخ صحیح';
+  $('statCorrect').textContent = toFa(correct);
+  $('statWrong').textContent = toFa(wrong);
+  $('statTime').textContent = toFa(usedMin);
+
+  const review = $('review');
+  review.innerHTML = '';
+  questions.forEach((q, i) => {
+    const ok = gradeOne(q, answers[i]);
+    const item = document.createElement('div');
+    item.className = 'rev-item ' + (ok ? 'ok' : 'no');
+    item.innerHTML =
+      '<div class="rev-head"><span>' + toFa(i + 1) + '. ' + (ok ? 'صحیح ✓' : 'نادرست ✕') + '</span>' +
+      '<span>' + (ok ? toFa(perQ) : toFa(0)) + ' نمره</span></div>' +
+      '<div class="rev-q">' + q.q + '</div>' +
+      '<div class="rev-a">پاسخ شما: ' + studentTextOf(q, answers[i]) + '</div>' +
+      (!ok ? '<div class="rev-a"><b>پاسخ صحیح: ' + correctTextOf(q) + '</b></div>' : '');
+    review.appendChild(item);
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$('retryBtn').addEventListener('click', () => {
+  $('screen-result').classList.add('hidden');
+  $('screen-start').classList.remove('hidden');
+  $('studentName').value = student;
+  $('startBtn').disabled = student.trim().length < 2;
+  remaining = DURATION_SEC;
+  updateTimerView();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+</script>
+</body>
+</html>
