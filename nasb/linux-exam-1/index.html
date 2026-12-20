@@ -1,0 +1,2429 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آزمون تئوری لینوکس | پودمان نصب سیستم عامل</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'Arial', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Vazirmatn', 'Tahoma', 'Arial', sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.14), transparent 40%),
+        radial-gradient(circle at 88% 15%, rgba(99, 102, 241, 0.22), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(6, 182, 212, 0.16), transparent 48%),
+        linear-gradient(145deg, #050811 0%, #0b1120 52%, #090d16 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .terminal-grid {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .glass-card {
+      background: rgba(13, 20, 36, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 25px 65px -15px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+    }
+    .glass-sub {
+      background: rgba(24, 35, 58, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .neon-border {
+      box-shadow: 0 0 22px -6px rgba(16, 185, 129, 0.35), 0 0 28px -10px rgba(99, 102, 241, 0.45);
+    }
+    .orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(95px);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, -22px) scale(1.08); }
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-question {
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+    .option-btn {
+      transition: all 0.18s ease;
+    }
+    .option-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(56, 189, 248, 0.6);
+      background: rgba(41, 56, 85, 0.8);
+    }
+    .option-selected {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(79, 70, 229, 0.3)) !important;
+      border-color: #34d399 !important;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45), 0 10px 25px -8px rgba(16, 185, 129, 0.35);
+    }
+    .chip-active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.3), rgba(99, 102, 241, 0.35)) !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 15px -3px rgba(56, 189, 248, 0.45);
+    }
+    .drag-over {
+      border-color: #34d399 !important;
+      background: rgba(16, 185, 129, 0.14) !important;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.65);
+    }
+  </style>
+</head>
+<body class="terminal-grid antialiased selection:bg-emerald-500/35 selection:text-white">
+  <!-- Ambient Background Orbs -->
+  <div class="orb w-80 h-80 bg-emerald-500/15 top-10 right-10"></div>
+  <div class="orb w-96 h-96 bg-indigo-600/20 bottom-10 left-10" style="animation-delay: -6s;"></div>
+
+  <!-- Main Container -->
+  <div id="app" class="relative z-10 min-h-screen flex flex-col justify-between px-4 py-5 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+    <!-- Top Header (Terminal Style) -->
+    <header class="glass-card neon-border rounded-2xl px-5 py-3.5 mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 via-teal-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-md" dir="ltr">
+              root@debian:~#
+            </span>
+            <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight">
+              آزمون تعاملی سیستم عامل لینوکس
+            </h1>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">
+            پودمان دوم: نصب سیستم عامل لینوکس · واحد یادگیری ۱
+          </p>
+        </div>
+      </div>
+
+      <div id="header-meta" class="flex items-center gap-2 text-xs sm:text-sm">
+        <span class="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-400/25 font-semibold">
+          ۷ قالب سوال خلاقانه
+        </span>
+        <span class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 font-semibold tabular-nums">
+          ۲۵ سوال · ۳۰ دقیقه
+        </span>
+      </div>
+    </header>
+
+    <!-- Dynamic View Container -->
+    <main id="view-container" class="flex-1 flex flex-col justify-center">
+      <!-- Views rendered via JavaScript -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-7 text-center text-xs text-slate-500 py-2">
+      آزمون مفهومی و تعاملی لینوکس · محافظت تمام‌صفحه · حداکثر ۳ بار تلاش در هر سیستم
+    </footer>
+  </div>
+
+  <!-- Two-Step Finish Exam Confirmation Modal -->
+  <div id="finish-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+    <div class="glass-card neon-border rounded-3xl p-6 max-w-md w-full border border-emerald-400/30 text-right animate-question">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">تأیید پایان و ثبت نهایی آزمون</h3>
+          <p id="finish-modal-stats" class="text-xs text-slate-400 mt-0.5 tabular-nums"></p>
+        </div>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
+        آیا از اتمام آزمون و ثبت نهایی پاسخ‌های خود اطمینان دارید؟ پس از تأیید، امکان بازگشت به سوالات وجود نخواهد داشت و کارنامه شما صادر می‌شود.
+      </p>
+      <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5">
+        <button
+          type="button"
+          onclick="closeFinishConfirmModal()"
+          class="w-full sm:w-auto px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-200 text-xs sm:text-sm font-bold transition cursor-pointer"
+        >
+          انصراف و ادامه آزمون
+        </button>
+        <button
+          type="button"
+          onclick="confirmAndSubmitExam()"
+          class="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-600/25 transition cursor-pointer"
+        >
+          بله، پایان آزمون و نمایش کارنامه
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Notification / Toast Banner -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] glass-card border-rose-500/40 bg-slate-900/95 px-4 py-3 rounded-2xl text-xs sm:text-sm text-rose-200 shadow-2xl flex items-center gap-3">
+    <svg class="w-5 h-5 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+    </svg>
+    <span id="toast-message"></span>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * پیکربندی و کلیدهای ذخیره‌سازی محلی
+     * =========================================================================
+     */
+    const MAX_ATTEMPTS = 3;
+    const QUESTIONS_PER_EXAM = 25;
+    const EXAM_DURATION_SECONDS = 30 * 60; // ۳۰ دقیقه (۱۸۰۰ ثانیه)
+    const MAX_SCORE = 15; // نمره کل آزمون از ۱۵
+    const STORAGE_KEY = 'linux_interactive_quiz_state_v2';
+
+    /**
+     * برچسب‌ها و رنگ‌های ۷ نوع سوال متنوع
+     */
+    const QUESTION_TYPE_META = {
+      mcq: {
+        label: 'چندگزینه‌ای مفهومی',
+        badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30',
+        icon: '◈'
+      },
+      matching: {
+        label: 'تطبیق و اتصال جفت‌ها',
+        badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30',
+        icon: '⇄'
+      },
+      ordering: {
+        label: 'مرتب‌سازی گام‌ها',
+        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+        icon: '⇅'
+      },
+      anatomy: {
+        label: 'تشریح ساختار و جای‌گذاری',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+        icon: '⌘'
+      },
+      scenario: {
+        label: 'سناریوی عیب‌یابی و تصمیم',
+        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
+        icon: '⚡'
+      },
+      categorize: {
+        label: 'دسته‌بندی در سبدها',
+        badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-400/30',
+        icon: '⊞'
+      },
+      tf: {
+        label: 'صحیح / غلط مفهومی',
+        badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-400/30',
+        icon: '✓✗'
+      }
+    };
+
+    /**
+     * =========================================================================
+     * بانک جامع ۴۴ سوال متنوع و خلاقانه (بر اساس پودمان دوم فایل آموزشی)
+     * - بدون هیچ سوالی از جدول پوسته‌ها (صفحات ۸ و ۹)
+     * - بدون جزئیات ریز خط‌به‌خط مراحل نصب (فقط مفاهیم کلی)
+     * =========================================================================
+     */
+    const QUESTION_BANK = [
+      // =======================================================================
+      // ۱. تطبیق و اتصال جفت‌ها (Matching) - ۶ سوال
+      // =======================================================================
+      {
+        id: 'm01',
+        type: 'matching',
+        categoryLabel: 'فایل‌های اجرایی سیستم‌عامل‌ها',
+        prompt: 'هر سیستم‌عامل یا توزیع را به پسوند استاندارد فایل اجرایی آن متصل کنید:',
+        pairs: [
+          { left: 'Windows', right: '.exe , .msi' },
+          { left: 'Debian / Ubuntu', right: '.deb' },
+          { left: 'RedHat', right: '.rpm' },
+          { left: 'Android', right: '.apk' }
+        ]
+      },
+      {
+        id: 'm02',
+        type: 'matching',
+        categoryLabel: 'فایل‌های اجرایی سیستم‌عامل‌ها',
+        prompt: 'قالب فایل‌های اجرایی زیر را به سیستم‌عامل متناظرشان وصل کنید:',
+        pairs: [
+          { left: 'MacOS X', right: '.dmg , .pkg' },
+          { left: 'ArchLinux', right: '.pkg' },
+          { left: 'Debian', right: '.deb' },
+          { left: 'Windows', right: '.exe , .msi' }
+        ]
+      },
+      {
+        id: 'm03',
+        type: 'matching',
+        categoryLabel: 'شناخت توزیع‌های مشهور',
+        prompt: 'هر توزیع لینوکس را به ویژگی شاخص معرفی‌شده در درس متصل کنید:',
+        pairs: [
+          { left: 'Debian', right: 'پایداری بالا و پایه بسیاری از توزیع‌های دیگر' },
+          { left: 'Ubuntu', right: 'دبیان کاربرپسند با درایورهای مناسب رایانه خانگی' },
+          { left: 'Alpine', right: 'بسیار سبک و کم‌حجم (حتی در حد ۵ مگابایت)' },
+          { left: 'ArchLinux', right: 'مناسب کاربران پیشرفته برای نصب دستی تمام بخش‌ها' }
+        ]
+      },
+      {
+        id: 'm04',
+        type: 'matching',
+        categoryLabel: 'توزیع‌ها و کاربری‌ها',
+        prompt: 'هر نام یا زیرمجموعه را به کاربرد آن متصل کنید:',
+        pairs: [
+          { left: 'Kali Linux', right: 'تست امنیت و نفوذ' },
+          { left: 'Linux Mint', right: 'محیطی آشنا و مناسب کاربران ویندوزی' },
+          { left: 'Edubuntu', right: 'نسخه ویژه آموزش بر پایه اوبونتو' },
+          { left: 'DistroWatch', right: 'سایت مرجع اطلاعات و بررسی توزیع‌های لینوکس' }
+        ]
+      },
+      {
+        id: 'm05',
+        type: 'matching',
+        categoryLabel: 'مدیریت ماشین مجازی VMware',
+        prompt: 'هر دستور یا کلید میانبر در محیط ماشین مجازی VMware را به عملکرد آن وصل کنید:',
+        pairs: [
+          { left: 'Ctrl + Alt', right: 'آزاد کردن ماوس و صفحه‌کلید از ماشین مجازی' },
+          { left: 'Suspend Guest', right: 'توقف و ذخیره وضعیت لحظه‌ای ماشین مجازی' },
+          { left: 'Power Off', right: 'قطع ناگهانی برق سیستم مجازی' },
+          { left: 'Shut Down Guest', right: 'ارسال فرمان خاموش شدن اصولی به سیستم‌عامل مهمان' }
+        ]
+      },
+      {
+        id: 'm06',
+        type: 'matching',
+        categoryLabel: 'تاریخچه متن‌باز و لینوکس',
+        prompt: 'هر شخصیت یا پروژه تاریخی را به نقش کلیدی آن متصل کنید:',
+        pairs: [
+          { left: 'لینوس توروالدز', right: 'توسعه و انتشار متن‌باز هسته لینوکس' },
+          { left: 'اندرو تننباوم', right: 'طراحی سیستم‌عامل آموزشی مینیکس (Minix)' },
+          { left: 'کامپایلر GCC', right: 'از بین بردن وابستگی به کامپایلرهای انحصاری برای زبان C' },
+          { left: 'پروژه GNU', right: 'بستر بزرگ نرم‌افزارهای آزاد و ابزارهای توسعه' }
+        ]
+      },
+
+      // =======================================================================
+      // ۲. مرتب‌سازی مراحل (Ordering / Sequencing) - ۶ سوال
+      // =======================================================================
+      {
+        id: 'o01',
+        type: 'ordering',
+        categoryLabel: 'تاریخچه پیدایش لینوکس',
+        prompt: 'مراحل تاریخی شکل‌گیری اکوسیستم لینوکس را به ترتیب وقوع از قدیم به جدید مرتب کنید:',
+        steps: [
+          'انحصار نرم‌افزارها و انتشار صرف فایل‌های دودویی با محدودیت کپی‌رایت',
+          'شکل‌گیری جنبش متن‌باز، پروژه گنو و ساخت کامپایلر GCC',
+          'طراحی سیستم‌عامل آموزشی مینیکس (Minix) توسط اندرو تننباوم',
+          'توسعه هسته لینوکس توسط لینوس توروالدز و پیدایش توزیع‌های متنوع'
+        ]
+      },
+      {
+        id: 'o02',
+        type: 'ordering',
+        categoryLabel: 'تعامل کاربر با سیستم‌عامل',
+        prompt: 'چرخه اجرای یک فرمان از لحظه اقدام کاربر تا نمایش نتیجه را به ترتیب صحیح مرتب کنید:',
+        steps: [
+          'وارد کردن دستور توسط کاربر با ماوس یا صفحه‌کلید در رابط کاربری (پوسته)',
+          'ارسال فرمان از رابط کاربری به هسته (Kernel) سیستم‌عامل',
+          'پردازش و انجام عملیات اصلی توسط هسته و بازگرداندن نتیجه به پوسته',
+          'نمایش خروجی نهایی به کاربر توسط رابط کاربری'
+        ]
+      },
+      {
+        id: 'o03',
+        type: 'ordering',
+        categoryLabel: 'ساخت فلش راه‌انداز (Bootable)',
+        prompt: 'مراحل استاندارد ساخت فلش راه‌انداز دبیان با نرم‌افزار Rufus را به ترتیب مرتب کنید:',
+        steps: [
+          'پشتیبان‌گیری از اطلاعات مهم فلش (به‌دلیل فرمت کامل در ادامه کار)',
+          'اتصال فلش به رایانه و انتخاب آن در بخش Device برنامه Rufus',
+          'انتخاب فایل ISO دبیان از طریق دکمه Select',
+          'زدن دکمه Start، تایید هشدار پاک شدن اطلاعات و پایان انتقال'
+        ]
+      },
+      {
+        id: 'o04',
+        type: 'ordering',
+        categoryLabel: 'تکامل رسانه‌های توزیع نرم‌افزار',
+        prompt: 'سیر پیشرفت روش‌های توزیع و اجرای ایمیج سیستم‌عامل‌ها را به ترتیب تاریخی مرتب کنید:',
+        steps: [
+          'تکثیر و ارسال فیزیکی سیستم‌عامل‌ها روی دیسک‌های فشرده (CD/DVD)',
+          'ایجاد فایل‌های Image با فرمت‌های پراکنده مانند img و bin و nrg',
+          'معرفی استاندارد جهانی ISO و استفاده از درایوهای مجازی بدون دیسک فیزیکی',
+          'استفاده گسترده از حافظه‌های فلش Bootable و اجرای زنده (Live)'
+        ]
+      },
+      {
+        id: 'o05',
+        type: 'ordering',
+        categoryLabel: 'آماده‌سازی و اجرای سیستم در ماشین مجازی',
+        prompt: 'روند کلی تعریف و راه‌اندازی یک ماشین مجازی جدید برای تمرین لینوکس را به ترتیب مرتب کنید:',
+        steps: [
+          'ایجاد ماشین مجازی جدید و تعیین منابع سخت‌افزاری متناسب با توان میزبان',
+          'معرفی فایل ISO سیستم‌عامل به درایو نوری مجازی (CD/DVD)',
+          'روشن کردن ماشین مجازی (Power On) و ورود به منوی راه‌اندازی',
+          'آزمایش محیط زنده (Live) یا انجام نصب در فضای ایزوله مجازی'
+        ]
+      },
+      {
+        id: 'o06',
+        type: 'ordering',
+        categoryLabel: 'فرآیند کلی نصب سیستم‌عامل',
+        prompt: 'گام‌های کلان و منطقی برای تجربه ایمن نصب لینوکس توسط یک هنرجو را مرتب کنید:',
+        steps: [
+          'بررسی نیازها، انتخاب توزیع مناسب و دریافت فایل ISO معتبر',
+          'تمرین و شبیه‌سازی کامل مراحل در محیط ماشین مجازی بدون خطر',
+          'تهیه نسخه پشتیبان (Backup) از اطلاعات مهم در صورت تصمیم به نصب واقعی',
+          'راه‌اندازی سیستم جدید و ورود به محیط کاربری'
+        ]
+      },
+
+      // =======================================================================
+      // ۳. تشریح ساختار و جای‌گذاری تعاملی (Interactive Anatomy / Blanks) - ۶ سوال
+      // =======================================================================
+      {
+        id: 'a01',
+        type: 'anatomy',
+        categoryLabel: 'شناخت نام فایل ISO دبیان',
+        prompt: 'در نام فایل استاندارد زیر، مفهوم هر بخش را در جایگاه صحیح قرار دهید:',
+        codeBanner: 'debian - live - 12.9.0 - amd64 - gnome . iso',
+        slots: [
+          { label: 'بخش ۱: debian', correct: 'نام توزیع لینوکس' },
+          { label: 'بخش ۲: live', correct: 'نشان‌دهنده نسخه اجرای زنده بدون نصب' },
+          { label: 'بخش ۳: 12.9.0', correct: 'شماره نسخه (ورژن) سیستم‌عامل' },
+          { label: 'بخش ۴: amd64', correct: 'معماری پردازنده‌های ۶۴ بیتی سازگار' }
+        ],
+        bank: [
+          'نام توزیع لینوکس',
+          'نشان‌دهنده نسخه اجرای زنده بدون نصب',
+          'شماره نسخه (ورژن) سیستم‌عامل',
+          'معماری پردازنده‌های ۶۴ بیتی سازگار',
+          'نوع کارت شبکه مجازی'
+        ]
+      },
+      {
+        id: 'a02',
+        type: 'anatomy',
+        categoryLabel: 'معماری سیستم‌عامل',
+        prompt: 'جایگاه‌های خالی در توضیح ساختار سیستم‌عامل را با واژه‌های مناسب تکمیل کنید:',
+        codeBanner: '[ جایگاه ۱ ] ← واسط کاربر با سیستم  |  [ جایگاه ۲ ] ← مغز اجرایی فرمان‌ها',
+        slots: [
+          { label: 'جایگاه ۱ (رابط تعامل کاربر)', correct: 'پوسته (Shell / UI)' },
+          { label: 'جایگاه ۲ (اصل کد اجرایی)', correct: 'هسته (Kernel)' },
+          { label: 'جایگاه ۳ (بستر انتشار کد)', correct: 'متن باز (Open Source)' }
+        ],
+        bank: [
+          'پوسته (Shell / UI)',
+          'هسته (Kernel)',
+          'متن باز (Open Source)',
+          'فایل اجرایی دودویی بسته'
+        ]
+      },
+      {
+        id: 'a03',
+        type: 'anatomy',
+        categoryLabel: 'تنظیمات شبکه ماشین مجازی',
+        prompt: 'هر حالت شبکه در ماشین مجازی را به رفتار ارتباطی آن متصل کنید (در جایگاه‌ها قرار دهید):',
+        codeBanner: 'VMware Network Modes:  Bridged  |  NAT  |  Host-Only',
+        slots: [
+          { label: 'حالت Bridged', correct: 'اتصال مستقیم به شبکه واقعی و دیده‌شدن توسط سایر سیستم‌ها' },
+          { label: 'حالت NAT', correct: 'استفاده از اینترنت میزبان در شبکه خصوصی داخل رایانه خود' },
+          { label: 'حالت Host-Only', correct: 'ارتباط داخلی با میزبان بدون اتصال به اینترنت' }
+        ],
+        bank: [
+          'اتصال مستقیم به شبکه واقعی و دیده‌شدن توسط سایر سیستم‌ها',
+          'استفاده از اینترنت میزبان در شبکه خصوصی داخل رایانه خود',
+          'ارتباط داخلی با میزبان بدون اتصال به اینترنت',
+          'قطع کامل هرگونه کارت شبکه مجازی'
+        ]
+      },
+      {
+        id: 'a04',
+        type: 'anatomy',
+        categoryLabel: 'تنظیمات دیسک ماشین مجازی',
+        prompt: 'مفاهیم کلیدی تنظیم فضای هارد در ماشین مجازی را در جایگاه صحیح بگذارید:',
+        codeBanner: 'Virtual Disk Options: Dynamic Allocation  vs  Split Files (2GB)',
+        slots: [
+          { label: 'خالی گذاشتن Allocate all disk space now', correct: 'رشد تدریجی حجم فایل دیسک مجازی به اندازه نیاز واقعی' },
+          { label: 'انتخاب Split virtual disk into multiple files', correct: 'تقسیم دیسک به فایل‌های حداکثر ۲ گیگابایتی برای کپی آسان روی فلش' },
+          { label: 'گزینه Use a physical disk', correct: 'دسترسی مستقیم به هارد واقعی با ریسک آسیب به اطلاعات' }
+        ],
+        bank: [
+          'رشد تدریجی حجم فایل دیسک مجازی به اندازه نیاز واقعی',
+          'تقسیم دیسک به فایل‌های حداکثر ۲ گیگابایتی برای کپی آسان روی فلش',
+          'دسترسی مستقیم به هارد واقعی با ریسک آسیب به اطلاعات',
+          'افزایش فیزیکی سرعت حافظه رم'
+        ]
+      },
+      {
+        id: 'a05',
+        type: 'anatomy',
+        categoryLabel: 'تبارشناسی توزیع‌های لینوکس',
+        prompt: 'زنجیره مشتق‌شدن توزیع‌های مشهور معرفی‌شده در کتاب را تکمیل کنید:',
+        codeBanner: 'Debian  ──▶  [ جایگاه ۱ ]  ──▶  [ جایگاه ۲ ]',
+        slots: [
+          { label: 'جایگاه ۱ (توزیع کاربرپسند بر پایه دبیان)', correct: 'Ubuntu' },
+          { label: 'جایگاه ۲ (توزیع بر پایه اوبونتو با ظاهر آشنا برای ویندوزی‌ها)', correct: 'Linux Mint' },
+          { label: 'جایگاه ۳ (منشعب‌شده از نسخه ۹ RedHat)', correct: 'Fedora Core / CentOS' }
+        ],
+        bank: [
+          'Ubuntu',
+          'Linux Mint',
+          'Fedora Core / CentOS',
+          'Windows 11'
+        ]
+      },
+      {
+        id: 'a06',
+        type: 'anatomy',
+        categoryLabel: 'لینوکس در فناوری‌های روزمره',
+        prompt: 'هر سیستم‌عامل مبتنی بر لینوکس را به دستگاهی که در کتاب اشاره شده متصل کنید:',
+        codeBanner: 'Linux Kernel Everywhere: Mobile · Smart TV · Single-Board PC',
+        slots: [
+          { label: 'سیستم‌عامل Android', correct: 'تلفن‌های همراه هوشمند' },
+          { label: 'سیستم‌عامل WebOS', correct: 'تلویزیون‌های هوشمند ال‌جی (LG)' },
+          { label: 'سیستم‌عامل Tizen', correct: 'تلویزیون‌های هوشمند سامسونگ' },
+          { label: 'سیستم‌عامل Raspbian', correct: 'بردهای آموزشی رزبری‌پای' }
+        ],
+        bank: [
+          'تلفن‌های همراه هوشمند',
+          'تلویزیون‌های هوشمند ال‌جی (LG)',
+          'تلویزیون‌های هوشمند سامسونگ',
+          'بردهای آموزشی رزبری‌پای',
+          'ماشین‌حساب‌های مکانیکی قدیمی'
+        ]
+      },
+
+      // =======================================================================
+      // ۴. دسته‌بندی در سبدها (Categorization / Bucket Sort) - ۶ سوال
+      // =======================================================================
+      {
+        id: 'c01',
+        type: 'categorize',
+        categoryLabel: 'مقایسه روش‌های اجرای لینوکس',
+        prompt: 'هر ویژگی را در سبد «اجرای زنده (Live)» یا «نصب روی هارد رایانه» قرار دهید:',
+        buckets: ['اجرای زنده (Live)', 'نصب روی هارد رایانه'],
+        items: [
+          { text: 'بدون تغییر یا پاک کردن اطلاعات هارد اصلی اجرا می‌شود', bucket: 0 },
+          { text: 'سرعت اجرای بالاتر و پایداری مناسب برای استفاده روزمره دارد', bucket: 1 },
+          { text: 'به‌دلیل اجرا از فلش و بارگذاری در رم، معمولاً کندتر است', bucket: 0 },
+          { text: 'ذخیره دائمی فایل‌ها و نصب برنامه‌های دلخواه به‌راحتی انجام می‌شود', bucket: 1 }
+        ]
+      },
+      {
+        id: 'c02',
+        type: 'categorize',
+        categoryLabel: 'معماری هسته و پوسته',
+        prompt: 'وظایف و ویژگی‌های زیر را بین «هسته (Kernel)» و «رابط کاربری / پوسته (UI)» دسته‌بندی کنید:',
+        buckets: ['هسته (Kernel)', 'رابط کاربری / پوسته (UI)'],
+        items: [
+          { text: 'اصل کد برنامه برای انجام فرمان‌ها و مدیریت کارهای بنیادین', bucket: 0 },
+          { text: 'بخش تعامل مستقیم کاربر با ماوس و صفحه‌کلید', bucket: 1 },
+          { text: 'دریافت دستور از رابط کاربری و برگرداندن نتیجه پردازش', bucket: 0 },
+          { text: 'نمایش خروجی‌ها و منوها به کاربر', bucket: 1 }
+        ]
+      },
+      {
+        id: 'c03',
+        type: 'categorize',
+        categoryLabel: 'توزیع‌های لینوکس در برابر غیرلینوکس',
+        prompt: 'موارد زیر را به دو گروه «توزیع/سیستم مبتنی بر لینوکس» و «سایر سیستم‌عامل‌ها» تفکیک کنید:',
+        buckets: ['مبتنی بر لینوکس', 'غیرلینوکس'],
+        items: [
+          { text: 'Debian و Ubuntu', bucket: 0 },
+          { text: 'Android و WebOS', bucket: 0 },
+          { text: 'Windows و MS-DOS', bucket: 1 },
+          { text: 'MacOS X', bucket: 1 }
+        ]
+      },
+      {
+        id: 'c04',
+        type: 'categorize',
+        categoryLabel: 'شرایط شبکه در ماشین مجازی',
+        prompt: 'ویژگی‌های زیر را بین حالت شبکه «NAT» و «Host-Only» دسته‌بندی کنید:',
+        buckets: ['شبکه NAT', 'شبکه Host-Only'],
+        items: [
+          { text: 'امکان استفاده از اینترنت رایانه میزبان در ماشین مجازی را می‌دهد', bucket: 0 },
+          { text: 'ماشین مجازی به اینترنت متصل نمی‌شود', bucket: 1 },
+          { text: 'بهینه‌ترین حالت متداول برای تمرین همراه با دسترسی اینترنت', bucket: 0 },
+          { text: 'ارتباط شبکه کاملاً ایزوله و محدود به داخل خود رایانه میزبان', bucket: 1 }
+        ]
+      },
+      {
+        id: 'c05',
+        type: 'categorize',
+        categoryLabel: 'مزایای ماشین مجازی در برابر نصب مستقیم واقعی',
+        prompt: 'هر مورد را به روش «تمرین در ماشین مجازی» یا «نصب مستقیم روی سیستم واقعی» نسبت دهید:',
+        buckets: ['تمرین در ماشین مجازی', 'نصب مستقیم روی سیستم واقعی'],
+        items: [
+          { text: 'عدم نگرانی از آسیب به داده‌های مهم رایانه اصلی', bucket: 0 },
+          { text: 'نیاز ضروری به تهیه پشتیبان (Backup) پیش از شروع کار', bucket: 1 },
+          { text: 'امکان متوقف کردن (Suspend) و ادامه کار در زمان دیگر', bucket: 0 },
+          { text: 'درگیر شدن کامل رایانه واقعی و عدم امکان استفاده عادی در زمان نصب', bucket: 1 }
+        ]
+      },
+      {
+        id: 'c06',
+        type: 'categorize',
+        categoryLabel: 'فرهنگ متن‌باز در برابر نرم‌افزار انحصاری',
+        prompt: 'مفاهیم زیر را در دو سبد «جنبش متن‌باز (Open Source)» و «نرم‌افزارهای انحصاری قدیم» دسته‌بندی کنید:',
+        buckets: ['جنبش متن‌باز', 'نرم‌افزارهای انحصاری'],
+        items: [
+          { text: 'اشتراک‌گذاری رایگان کد منبع و همکاری جوامع برای رفع باگ‌ها', bucket: 0 },
+          { text: 'انتشار صرف نسخه‌های دودویی برای جلوگیری از دسترسی به کد', bucket: 1 },
+          { text: 'ساخت کامپایلر GCC برای حذف وابستگی حقوقی', bucket: 0 },
+          { text: 'محدودیت‌های سخت‌گیرانه برای تغییر و توزیع مجدد', bucket: 1 }
+        ]
+      },
+
+      // =======================================================================
+      // ۵. سناریوی عیب‌یابی و تصمیم‌گیری (Scenario Cards) - ۸ سوال
+      // =======================================================================
+      {
+        id: 's01',
+        type: 'scenario',
+        categoryLabel: 'سناریوی عیب‌یابی سیستم',
+        scenarioBox: 'سیستم‌عامل ویندوز روی رایانه یک مشتری به شدت آلوده به ویروس شده یا بالا نمی‌آید، اما شما باید بدون دستکاری هارد دیسک به فایل‌ها دسترسی پیدا کنید و سیستم را بررسی کنید.',
+        prompt: 'بهترین و سریع‌ترین راهکار پیشنهادی در کتاب کدام است؟',
+        options: [
+          'راه‌اندازی موقت سیستم با یک فلش حاوی نسخه زنده (Live) لینوکس بدون نصب روی هارد',
+          'فرمت کامل هارد دیسک مشتری و نصب مجدد سیستم‌عامل از ابتدا',
+          'تغییر پسوند فایل‌های ویندوزی به .deb برای اجرای آن‌ها',
+          'خرید یک مادربرد و پردازنده جدید برای رایانه مشتری'
+        ],
+        answer: 0
+      },
+      {
+        id: 's02',
+        type: 'scenario',
+        categoryLabel: 'سناریوی خرید لپ‌تاپ خام',
+        scenarioBox: 'هنگام خرید یک لپ‌تاپ فاقد سیستم‌عامل در فروشگاه، می‌خواهید در کمتر از چند دقیقه سلامت قطعات سخت‌افزاری و سازگاری آن‌ها را بدون نصب سیستم‌عامل آزمایش کنید.',
+        prompt: 'کدام روش دقیقاً برای این موقعیت طراحی شده است؟',
+        options: [
+          'استفاده از نسخه زنده (Live) لینوکس از روی حافظه فلش راه‌انداز',
+          'نصب کامل یک توزیع سنگین روی هارد لپ‌تاپ در مغازه',
+          'کپی کردن ساده فایل ISO داخل پوشه Documents',
+          'استفاده از حالت شبکه Bridged در سرور کارگاه'
+        ],
+        answer: 0
+      },
+      {
+        id: 's03',
+        type: 'scenario',
+        categoryLabel: 'سناریوی خطای کپی روی فلش',
+        scenarioBox: 'شما یک ماشین مجازی ساخته‌اید که فایل دیسک آن به صورت یک فایل یکپارچه ۸ گیگابایتی ذخیره شده است. هنگام کپی کردن آن روی یک فلش با فرمت FAT32 (با وجود داشتن فضای خالی زیاد)، با خطای پر بودن فلش مواجه می‌شوید.',
+        prompt: 'علت این مشکل و راه‌حل پیشگیرانه آن در زمان ساخت ماشین مجازی چیست؟',
+        options: [
+          'محدودیت فایل‌های بالای ۲ گیگابایت در FAT32؛ انتخاب گزینه Split virtual disk into multiple files',
+          'خراب بودن هسته لینوکس؛ باید سیستم‌عامل را به MS-DOS تغییر داد',
+          'انتخاب گزینه Allocate all disk space now برای بزرگ‌تر کردن فایل',
+          'تغییر حالت شبکه ماشین مجازی از NAT به Host-Only'
+        ],
+        answer: 0
+      },
+      {
+        id: 's04',
+        type: 'scenario',
+        categoryLabel: 'سناریوی خطای سخت‌افزار مجازی',
+        scenarioBox: 'در زمان تعریف پردازنده برای ماشین مجازی دبیان، تعداد هسته‌های مجازی را بالاتر از توان واقعی پردازنده رایانه میزبان انتخاب کرده‌اید و برنامه اخطار عدم امکان راه‌اندازی نمایش می‌دهد.',
+        prompt: 'اقدام صحیح برای رفع این اخطار چیست؟',
+        options: [
+          'کاهش تعداد هسته‌های انتخابی برای ماشین مجازی تا محدوده مجاز سخت‌افزار میزبان',
+          'نادیده گرفتن اخطار و قطع ناگهانی برق سیستم',
+          'انتخاب گزینه Use a physical disk برای دور زدن پردازنده',
+          'تغییر نام فایل ISO به amd64'
+        ],
+        answer: 0
+      },
+      {
+        id: 's05',
+        type: 'scenario',
+        categoryLabel: 'سناریوی جلوگیری از نصب خودکار VMware',
+        scenarioBox: 'در زمان ساخت ماشین مجازی در VMware Workstation می‌خواهید مراحل نصب را خودتان به صورت واقعی و آموزشی تجربه کنید و برنامه وارد حالت نصب خودکار (Easy Install) نشود.',
+        prompt: 'در مرحله انتخاب رسانه نصب (Guest Operating System Installation) کدام گزینه را باید انتخاب کنید؟',
+        options: [
+          'انتخاب گزینه I will install the operating system later و معرفی ISO پس از ساخت ماشین',
+          'انتخاب مستقیم فایل ISO در همان گام اول ساخت ماشین مجازی',
+          'انتخاب گزینه Use a physical disk',
+          'حذف کامل درایو CD/DVD از سخت‌افزار ماشین مجازی'
+        ],
+        answer: 0
+      },
+      {
+        id: 's06',
+        type: 'scenario',
+        categoryLabel: 'سناریوی جابه‌جایی پروژه بین خانه و کارگاه',
+        scenarioBox: 'شما در خانه از نسخه جدیدتر VMware Workstation استفاده می‌کنید، اما در کارگاه مدرسه نسخه قدیمی‌تری نصب است و می‌خواهید پروژه ماشین مجازی خود را بدون خطا در کارگاه اجرا کنید.',
+        prompt: 'در مرحله Hardware Compatibility هنگام ایجاد ماشین مجازی چه تصمیمی باید بگیرید؟',
+        options: [
+          'تنظیم سطح سازگاری سخت‌افزاری مطابق با نسخه قدیمی‌تر نصب‌شده در کارگاه',
+          'انتخاب بالاترین نسخه ممکن بدون توجه به نرم‌افزار کارگاه',
+          'ذخیره دیسک مجازی به صورت یک فایل یکپارچه حجیم',
+          'غیرفعال کردن کارت شبکه ماشین مجازی'
+        ],
+        answer: 0
+      },
+      {
+        id: 's07',
+        type: 'scenario',
+        categoryLabel: 'سناریوی توزیع فوق‌سبک',
+        scenarioBox: 'برای یک کاربرد خاص و تخصصی به یک نسخه بسیار کوچک و سبک از لینوکس نیاز دارید که حداقل منابع را مصرف کند و امنیت مناسبی داشته باشد.',
+        prompt: 'کدام توزیع معرفی‌شده در درس برای این هدف شناخته می‌شود؟',
+        options: [
+          'Alpine Linux (که نسخه‌هایی حتی در حدود ۵ مگابایت دارد)',
+          'نسخه کامل و سنگین همراه با چندین محیط گرافیکی هم‌زمان',
+          'سیستم‌عامل ویندوز سرور',
+          'شبیه‌ساز Daemon Tools'
+        ],
+        answer: 0
+      },
+      {
+        id: 's08',
+        type: 'scenario',
+        categoryLabel: 'سناریوی آماده‌سازی فلش بوت',
+        scenarioBox: 'یکی از هنرجویان فایل debian-live.iso را با کپی و پیست معمولی (Copy/Paste) به داخل حافظه فلش منتقل کرده، اما رایانه از روی آن فلش راه‌اندازی (Boot) نمی‌شود.',
+        prompt: 'دلیل فنی این اتفاق چیست؟',
+        options: [
+          'کپی ساده بخش راه‌انداز (Bootable) را به فلش منتقل نمی‌کند و باید از ابزارهایی مانند Rufus استفاده کرد',
+          'فایل‌های ISO اساساً برای اجرا روی حافظه‌های فلش طراحی نشده‌اند',
+          'حجم فایل ISO باید حتماً کمتر از ۱ مگابایت باشد',
+          'باید نام فایل ISO را به .exe تغییر داد'
+        ],
+        answer: 0
+      },
+
+      // =======================================================================
+      // ۶. چندگزینه‌ای مفهومی (Conceptual MCQ) - ۶ سوال
+      // =======================================================================
+      {
+        id: 'q01',
+        type: 'mcq',
+        categoryLabel: 'تاریخچه و فلسفه متن‌باز',
+        prompt: 'چرا محدودیت‌های اعمال‌شده بر سیستم‌عامل UNIX در گذشته زمینه‌ساز پیدایش مینیکس و سپس لینوکس شد؟',
+        options: [
+          'سیاست‌های سخت‌گیرانه برای تغییر و توزیع UNIX انگیزه ساخت سیستم آموزشی آزاد و سپس هسته متن‌باز لینوکس را ایجاد کرد',
+          'سیستم‌عامل UNIX هیچ‌گاه روی هیچ رایانه‌ای اجرا نشده بود',
+          'شرکت‌های تجاری خواستار حذف کامل زبان برنامه‌نویسی C بودند',
+          'کاربران خانگی نیازی به سیستم‌عامل نداشتند'
+        ],
+        answer: 0
+      },
+      {
+        id: 'q02',
+        type: 'mcq',
+        categoryLabel: 'مبانی هسته و توزیع‌ها',
+        prompt: 'این جمله که «همه توزیع‌های لینوکس هسته یکسانی دارند» به چه معناست؟',
+        options: [
+          'همه آن‌ها بر پایه هسته لینوکس ساخته شده‌اند و تفاوتشان در ابزارها، تنظیمات و محیط کاربری است',
+          'همه توزیع‌ها ظاهر گرافیکی و نرم‌افزارهای کاملاً یکسانی دارند',
+          'هیچ توزیعی امکان به‌روزرسانی یا سفارشی‌سازی ندارد',
+          'فقط یک شرکت حق انتشار توزیع لینوکس را دارد'
+        ],
+        answer: 0
+      },
+      {
+        id: 'q03',
+        type: 'mcq',
+        categoryLabel: 'سایت مرجع توزیع‌ها',
+        prompt: 'سایت distrowatch.com چه نقشی در اکوسیستم لینوکس ایفا می‌کند؟',
+        options: [
+          'نگهداری اطلاعات، اخبار انتشار، تصاویر محیط کاربری و رتبه‌بندی محبوبیت توزیع‌های مختلف لینوکس',
+          'فروش انحصاری مجوزهای گران‌قیمت برای نصب هسته لینوکس',
+          'تبدیل خودکار فایل‌های .exe ویندوز به برنامه‌های اندرویدی',
+          'ساخت تراشه‌های سخت‌افزاری پردازنده'
+        ],
+        answer: 0
+      },
+      {
+        id: 'q04',
+        type: 'mcq',
+        categoryLabel: 'انتخاب توزیع آموزشی',
+        prompt: 'چرا دبیان (Debian) در بسیاری از منابع «سیستم‌عامل جهانی» نامیده شده و برای آموزش توصیه می‌شود؟',
+        options: [
+          'به‌دلیل پایداری بالا، سازگاری گسترده با سخت‌افزارها، مخزن نرم‌افزاری وسیع و پایه بودن برای توزیع‌های دیگر',
+          'زیرا تنها سیستم‌عاملی است که هیچ نیازی به رم و پردازنده ندارد',
+          'زیرا محیط آن دقیقاً کپی ویندوز XP است و هیچ تفاوتی ندارد',
+          'زیرا فقط به صورت خط فرمان کار می‌کند و هیچ رابط گرافیکی ندارد'
+        ],
+        answer: 0
+      },
+      {
+        id: 'q05',
+        type: 'mcq',
+        categoryLabel: 'نصب هم‌زمان چند پوسته',
+        prompt: 'نصب هم‌زمان چندین رابط کاربری (پوسته) روی یک سیستم لینوکسی چه پیامدی دارد که در کتاب به آن اشاره شده است؟',
+        options: [
+          'جز برای تست و آزمایش کاربرد خاصی ندارد و باعث اشغال و هدررفت فضای هارد می‌شود',
+          'سرعت پردازنده را دو برابر می‌کند',
+          'باعث می‌شود هسته لینوکس به هسته ویندوز تبدیل شود',
+          'امکان ورود به سیستم را برای همیشه از بین می‌برد'
+        ],
+        answer: 0
+      },
+      {
+        id: 'q06',
+        type: 'mcq',
+        categoryLabel: 'مفهوم درایو مجازی و ISO',
+        prompt: 'هدف اصلی ابداع درایوهای مجازی (مانند Daemon Tools) در کنار فایل‌های ISO چه بود؟',
+        options: [
+          'اجرای محتوای فایل ISO بدون نیاز به دیسک فیزیکی CD/DVD و دستگاه رایت با سرعت بالاتر و هزینه کمتر',
+          'افزایش ظرفیت فیزیکی دیسک‌های نوری قدیمی',
+          'حذف نیاز به سیستم‌عامل در رایانه‌های شخصی',
+          'تبدیل حافظه رم به هارد دیسک دائمی'
+        ],
+        answer: 0
+      },
+
+      // =======================================================================
+      // ۷. صحیح / غلط مفهومی (True / False) - ۶ سوال
+      // =======================================================================
+      {
+        id: 'tf01',
+        type: 'tf',
+        categoryLabel: 'فایل‌های اجرایی',
+        prompt: 'به‌طور کلی فایل اجرایی هر سیستم‌عامل برای همان سیستم‌عامل ساخته شده است، اما در فضای متن‌باز معمولاً نسخه سازگار برنامه‌ها برای سیستم‌عامل‌های مختلف در دسترس است.',
+        options: ['صحیح است', 'غلط است'],
+        answer: 0
+      },
+      {
+        id: 'tf02',
+        type: 'tf',
+        categoryLabel: 'اجرای زنده (Live)',
+        prompt: 'در اجرای زنده (Live)، چون سیستم‌عامل روی حافظه جانبی مانند فلش قرار دارد و بخش زیادی از آن در رم بارگذاری می‌شود، معمولاً از نسخه نصب‌شده روی هارد سریع‌تر است.',
+        options: ['صحیح است', 'غلط است'],
+        answer: 1
+      },
+      {
+        id: 'tf03',
+        type: 'tf',
+        categoryLabel: 'پشتیبان‌گیری و امنیت داده',
+        prompt: 'در محیط ماشین مجازی، پاک کردن هارد مجازی خطری برای داده‌های رایانه واقعی ندارد، اما در نصب روی رایانه واقعی تهیه نسخه پشتیبان (Backup) ضروری است.',
+        options: ['صحیح است', 'غلط است'],
+        answer: 0
+      },
+      {
+        id: 'tf04',
+        type: 'tf',
+        categoryLabel: 'تاریخچه توزیع RedHat',
+        prompt: 'توزیع RedHat یکی از قدیمی‌ترین لینوکس‌های شناخته‌شده در ایران بود که بعدها مسیر خود را تغییر داد و از نسخه ۹ به توزیع‌هایی مانند Fedora Core و CentOS منشعب شد.',
+        options: ['صحیح است', 'غلط است'],
+        answer: 0
+      },
+      {
+        id: 'tf05',
+        type: 'tf',
+        categoryLabel: 'مفهوم هسته و پوسته',
+        prompt: 'تغییر رابط کاربری (پوسته) در لینوکس به معنای تغییر کامل هسته سیستم‌عامل و از دست رفتن توانایی‌های اصلی آن است.',
+        options: ['صحیح است', 'غلط است'],
+        answer: 1
+      },
+      {
+        id: 'tf06',
+        type: 'tf',
+        categoryLabel: 'فرآیند نصب و اینترنت',
+        prompt: 'در صورت متصل بودن رایانه به اینترنت هنگام نصب دبیان، ممکن است زمان نصب به‌دلیل دریافت به‌روزرسانی‌ها کمی بیشتر شود اما سیستم به‌روزتر نصب خواهد شد.',
+        options: ['صحیح است', 'غلط است'],
+        answer: 0
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * مدیریت وضعیت و ذخیره‌سازی محلی (حداکثر ۳ بار تلاش در هر سیستم)
+     * =========================================================================
+     */
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { attempts: [] };
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.attempts)) return { attempts: [] };
+        return { attempts: parsed.attempts.slice(0, MAX_ATTEMPTS) };
+      } catch (e) {
+        return { attempts: [] };
+      }
+    }
+
+    function savePersistedState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          attempts: state.attempts.slice(0, MAX_ATTEMPTS)
+        }));
+      } catch (e) {
+        console.error('خطا در ذخیره‌سازی اطلاعات:', e);
+      }
+    }
+
+    let persisted = loadPersistedState();
+
+    // وضعیت آزمون فعال
+    let examSession = null;
+    let timerInterval = null;
+    let isTerminatingAbruptly = false;
+    let toastTimeout = null;
+    let examStartedAtMs = 0;
+
+    // وضعیت موقت تعامل در سوال فعلی (برای تطبیق، جای‌گذاری و سبدها)
+    let activeInteraction = {
+      selectedLeftIdx: null,
+      selectedToken: null,
+      draggedStepIdx: null,
+      draggedItemIdx: null
+    };
+
+    function resetActiveInteraction() {
+      activeInteraction = {
+        selectedLeftIdx: null,
+        selectedToken: null,
+        draggedStepIdx: null,
+        draggedItemIdx: null
+      };
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const textEl = document.getElementById('toast-message');
+      textEl.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 4500);
+    }
+
+    /**
+     * =========================================================================
+     * توابع کمکی تصادفی‌سازی، فرمت زمان و اعداد فارسی
+     * =========================================================================
+     */
+    function toPersianDigits(val) {
+      return String(val).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+    }
+
+    function formatClock(totalSeconds) {
+      const safe = Math.max(0, Math.floor(totalSeconds));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return toPersianDigits(`${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`);
+    }
+
+    function formatDurationReadable(seconds) {
+      const safe = Math.max(1, Math.floor(seconds));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      if (mins === 0) return `${toPersianDigits(secs)} ثانیه`;
+      if (secs === 0) return `${toPersianDigits(mins)} دقیقه`;
+      return `${toPersianDigits(mins)} دقیقه و ${toPersianDigits(secs)} ثانیه`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * انتخاب متوازن و تصادفی ۲۵ سوال از تمام ۷ نوع سوال موجود در بانک
+     */
+    function buildRandomExamQuestions() {
+      const byType = {};
+      QUESTION_BANK.forEach((q) => {
+        if (!byType[q.type]) byType[q.type] = [];
+        byType[q.type].push(q);
+      });
+
+      const selectedRaw = [];
+      const usedIds = new Set();
+
+      // تضمین حضور حداقل ۳ سوال از هر یک از ۷ نوع خلاقانه (۲۱ سوال) + ۴ سوال تصادفی دیگر = ۲۵ سوال
+      Object.keys(byType).forEach((typeKey) => {
+        const shuffledGroup = shuffleArray(byType[typeKey]);
+        const takeCount = Math.min(3, shuffledGroup.length);
+        for (let i = 0; i < takeCount; i++) {
+          selectedRaw.push(shuffledGroup[i]);
+          usedIds.add(shuffledGroup[i].id);
+        }
+      });
+
+      const remainingPool = shuffleArray(QUESTION_BANK.filter((q) => !usedIds.has(q.id)));
+      while (selectedRaw.length < QUESTIONS_PER_EXAM && remainingPool.length > 0) {
+        selectedRaw.push(remainingPool.pop());
+      }
+
+      const finalOrdered = shuffleArray(selectedRaw);
+
+      return finalOrdered.map((q) => {
+        if (q.type === 'mcq' || q.type === 'scenario') {
+          const indices = shuffleArray(q.options.map((_, idx) => idx));
+          return {
+            ...q,
+            shuffledOptions: indices.map((origIdx) => ({
+              label: q.options[origIdx],
+              isCorrect: origIdx === q.answer
+            }))
+          };
+        }
+        if (q.type === 'tf') {
+          return {
+            ...q,
+            shuffledOptions: q.options.map((label, origIdx) => ({
+              label,
+              isCorrect: origIdx === q.answer
+            }))
+          };
+        }
+        if (q.type === 'matching') {
+          return {
+            ...q,
+            shuffledRights: shuffleArray(q.pairs.map((p) => p.right))
+          };
+        }
+        if (q.type === 'ordering') {
+          // اطمینان از اینکه ترتیب اولیه به هم ریخته باشد
+          let mixed = shuffleArray(q.steps.map((text, origIdx) => ({ text, origIdx })));
+          if (mixed.every((item, idx) => item.origIdx === idx) && mixed.length > 1) {
+            [mixed[0], mixed[1]] = [mixed[1], mixed[0]];
+          }
+          return {
+            ...q,
+            initialOrder: mixed
+          };
+        }
+        if (q.type === 'anatomy') {
+          return {
+            ...q,
+            shuffledBank: shuffleArray(q.bank)
+          };
+        }
+        if (q.type === 'categorize') {
+          return {
+            ...q,
+            shuffledItems: shuffleArray(q.items.map((it, idx) => ({ ...it, origIdx: idx })))
+          };
+        }
+        return { ...q };
+      });
+    }
+
+    /**
+     * ایجاد ساختار پاسخ اولیه برای هر نوع سوال
+     */
+    function createInitialAnswers(questions) {
+      return questions.map((q) => {
+        if (q.type === 'ordering') {
+          // برای مرتب‌سازی، کاربر باید حداقل یک جابه‌جایی انجام دهد یا ترتیب فعلی را تایید کند
+          return {
+            order: q.initialOrder.map((x) => x.origIdx),
+            touched: false
+          };
+        }
+        return null;
+      });
+    }
+
+    /**
+     * بررسی اینکه آیا یک سوال توسط کاربر پاسخ داده شده است یا خیر
+     */
+    function isQuestionAnswered(q, ans) {
+      if (ans === null || ans === undefined) return false;
+      if (q.type === 'mcq' || q.type === 'scenario' || q.type === 'tf') {
+        return typeof ans === 'number';
+      }
+      if (q.type === 'matching') {
+        if (typeof ans !== 'object') return false;
+        return q.pairs.every((_, idx) => typeof ans[idx] === 'string' && ans[idx].length > 0);
+      }
+      if (q.type === 'ordering') {
+        return Boolean(ans && ans.touched && Array.isArray(ans.order));
+      }
+      if (q.type === 'anatomy') {
+        if (typeof ans !== 'object') return false;
+        return q.slots.every((_, idx) => typeof ans[idx] === 'string' && ans[idx].length > 0);
+      }
+      if (q.type === 'categorize') {
+        if (typeof ans !== 'object') return false;
+        return q.shuffledItems.every((_, idx) => ans[idx] === 0 || ans[idx] === 1);
+      }
+      return false;
+    }
+
+    /**
+     * ارزیابی درستی پاسخ کاربر برای هر یک از ۷ نوع سوال
+     */
+    function evaluateQuestion(q, ans) {
+      if (!isQuestionAnswered(q, ans)) return 'unanswered';
+
+      if (q.type === 'mcq' || q.type === 'scenario' || q.type === 'tf') {
+        const chosen = q.shuffledOptions[ans];
+        return chosen && chosen.isCorrect ? 'correct' : 'wrong';
+      }
+      if (q.type === 'matching') {
+        const allMatch = q.pairs.every((pair, idx) => ans[idx] === pair.right);
+        return allMatch ? 'correct' : 'wrong';
+      }
+      if (q.type === 'ordering') {
+        const inSequence = ans.order.every((origIdx, pos) => origIdx === pos);
+        return inSequence ? 'correct' : 'wrong';
+      }
+      if (q.type === 'anatomy') {
+        const allFilledCorrectly = q.slots.every((slot, idx) => ans[idx] === slot.correct);
+        return allFilledCorrectly ? 'correct' : 'wrong';
+      }
+      if (q.type === 'categorize') {
+        const allBucketedCorrectly = q.shuffledItems.every((item, idx) => ans[idx] === item.bucket);
+        return allBucketedCorrectly ? 'correct' : 'wrong';
+      }
+      return 'unanswered';
+    }
+
+    /**
+     * ساخت خلاصه متنی از پاسخ انتخاب‌شده کاربر برای نمایش در کارنامه (بدون لو دادن جواب صحیح)
+     */
+    function summarizeUserResponse(q, ans) {
+      if (!isQuestionAnswered(q, ans)) return 'بدون پاسخ';
+
+      if (q.type === 'mcq' || q.type === 'scenario' || q.type === 'tf') {
+        const opt = q.shuffledOptions[ans];
+        return opt ? opt.label : 'بدون پاسخ';
+      }
+      if (q.type === 'matching') {
+        return q.pairs.map((p, idx) => `${p.left} ← ${ans[idx]}`).join(' | ');
+      }
+      if (q.type === 'ordering') {
+        return ans.order.map((origIdx, stepNum) => `${toPersianDigits(stepNum + 1)}. ${q.steps[origIdx]}`).join(' ← ');
+      }
+      if (q.type === 'anatomy') {
+        return q.slots.map((s, idx) => `${s.label}: ${ans[idx]}`).join(' | ');
+      }
+      if (q.type === 'categorize') {
+        return q.shuffledItems.map((it, idx) => `${it.text} [${q.buckets[ans[idx]]}]`).join(' | ');
+      }
+      return 'پاسخ ثبت شده';
+    }
+
+    /**
+     * =========================================================================
+     * مدیریت حالت تمام‌صفحه و پایش خروج / تغییر زبانه / تغییر پنجره
+     * =========================================================================
+     */
+    async function enterFullscreenSafe() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+        return true;
+      } catch (err) {
+        // در برخی مرورگرهای موبایل مانند iOS Safari تمام‌صفحه سیستمی پشتیبانی نمی‌شود
+        return false;
+      }
+    }
+
+    async function exitFullscreenSafe() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch (err) {
+        // نادیده گرفتن خطا
+      }
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function isMobileViewport() {
+      return window.matchMedia('(max-width: 768px)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    }
+
+    async function handleViolationAbort(reasonText) {
+      if (!examSession || examSession.finished || isTerminatingAbruptly) return;
+      // جلوگیری از تداخل لحظه شروع آزمون در موبایل هنگام باز شدن کیبورد/تغییر ارتفاع
+      if (Date.now() - examStartedAtMs < 1200) return;
+
+      closeFinishConfirmModal();
+      await finalizeExam('aborted', reasonText);
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      if (examSession && !examSession.finished && examSession.fullscreenEnforced && !document.fullscreenElement) {
+        handleViolationAbort('خروج از حالت تمام‌صفحه (Fullscreen) در حین برگزاری آزمون');
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (examSession && !examSession.finished && document.hidden) {
+        handleViolationAbort('تغییر زبانه مرورگر یا خارج شدن از صفحه آزمون');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (examSession && !examSession.finished && !isTerminatingAbruptly) {
+        setTimeout(() => {
+          if (examSession && !examSession.finished && (document.hidden || (examSession.fullscreenEnforced && !document.fullscreenElement) || !document.hasFocus())) {
+            handleViolationAbort('خروج از پنجره آزمون یا از دست رفتن تمرکز صفحه');
+          }
+        }, 350);
+      }
+    });
+
+    /**
+     * =========================================================================
+     * شروع آزمون، تایمر معکوس و ثبت نهایی
+     * =========================================================================
+     */
+    async function startExam(candidateName) {
+      const trimmedName = (candidateName || '').trim();
+      if (trimmedName.length < 2) {
+        showToast('لطفاً نام و نام خانوادگی خود را به صورت کامل وارد کنید.');
+        const input = document.getElementById('candidate-name-input');
+        if (input) input.focus();
+        return;
+      }
+
+      if (persisted.attempts.length >= MAX_ATTEMPTS) {
+        showToast('سقف ۳ بار تلاش مجاز در این سیستم به پایان رسیده است.');
+        renderStartScreen();
+        return;
+      }
+
+      const fsOk = await enterFullscreenSafe();
+      const fullscreenActive = Boolean(document.fullscreenElement || fsOk);
+      if (!fullscreenActive && !isMobileViewport()) {
+        showToast('برای شروع آزمون، مرورگر باید وارد حالت تمام‌صفحه شود.');
+        return;
+      }
+
+      const questions = buildRandomExamQuestions();
+      const attemptNumber = persisted.attempts.length + 1;
+      examStartedAtMs = Date.now();
+
+      examSession = {
+        candidateName: trimmedName,
+        attemptNumber,
+        questions,
+        answers: createInitialAnswers(questions),
+        currentIndex: 0,
+        remainingSeconds: EXAM_DURATION_SECONDS,
+        fullscreenEnforced: Boolean(document.fullscreenElement),
+        finished: false
+      };
+
+      resetActiveInteraction();
+      renderExamScreen();
+      startTimer();
+    }
+
+    function openFinishConfirmModal() {
+      if (!examSession || examSession.finished) return;
+      const answeredCount = examSession.questions.filter((item, idx) => isQuestionAnswered(item, examSession.answers[idx])).length;
+      const unansweredCount = QUESTIONS_PER_EXAM - answeredCount;
+      const statsEl = document.getElementById('finish-modal-stats');
+      if (statsEl) {
+        statsEl.textContent = `پاسخ‌داده‌شده: ${toPersianDigits(answeredCount)} سوال · بی‌پاسخ: ${toPersianDigits(unansweredCount)} سوال`;
+      }
+      const modal = document.getElementById('finish-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeFinishConfirmModal() {
+      const modal = document.getElementById('finish-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function confirmAndSubmitExam() {
+      closeFinishConfirmModal();
+      finalizeExam('submitted');
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerInterval = setInterval(() => {
+        if (!examSession || examSession.finished) {
+          stopTimer();
+          return;
+        }
+        examSession.remainingSeconds -= 1;
+        updateTimerUI();
+        if (examSession.remainingSeconds <= 0) {
+          finalizeExam('time_up');
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const timerEl = document.getElementById('exam-timer');
+      const timeBarEl = document.getElementById('time-progress-bar');
+      if (!examSession) return;
+
+      if (timerEl) {
+        timerEl.querySelector('span').textContent = formatClock(examSession.remainingSeconds);
+        if (examSession.remainingSeconds <= 120) {
+          timerEl.classList.remove('text-emerald-300', 'border-emerald-400/30', 'bg-emerald-500/10');
+          timerEl.classList.add('text-rose-300', 'border-rose-400/45', 'bg-rose-500/15', 'animate-pulse');
+        }
+      }
+
+      if (timeBarEl) {
+        const pct = Math.max(0, Math.min(100, (examSession.remainingSeconds / EXAM_DURATION_SECONDS) * 100));
+        timeBarEl.style.width = `${pct}%`;
+        if (examSession.remainingSeconds <= 120) {
+          timeBarEl.classList.remove('from-emerald-400', 'to-cyan-400');
+          timeBarEl.classList.add('from-rose-500', 'to-amber-500');
+        }
+      }
+    }
+
+    async function finalizeExam(reason = 'submitted', abortReasonText = '') {
+      if (!examSession || examSession.finished) return;
+      isTerminatingAbruptly = true;
+      examSession.finished = true;
+      stopTimer();
+      closeFinishConfirmModal();
+
+      const elapsedSeconds = Math.min(
+        EXAM_DURATION_SECONDS,
+        EXAM_DURATION_SECONDS - examSession.remainingSeconds
+      );
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      let unansweredCount = 0;
+
+      // فقط وضعیت درست/غلط/بی‌پاسخ و خلاصه پاسخ خود کاربر ذخیره می‌شود (هرگز پاسخ صحیح ذخیره یا نمایش داده نمی‌شود)
+      const reportItems = examSession.questions.map((q, idx) => {
+        const ans = examSession.answers[idx];
+        const status = evaluateQuestion(q, ans);
+        if (status === 'correct') correctCount++;
+        else if (status === 'wrong') wrongCount++;
+        else unansweredCount++;
+
+        return {
+          number: idx + 1,
+          typeLabel: QUESTION_TYPE_META[q.type]?.label || 'سوال',
+          prompt: q.prompt,
+          status,
+          userAnswerSummary: summarizeUserResponse(q, ans)
+        };
+      });
+
+      const scorePercent = Math.round((correctCount / QUESTIONS_PER_EXAM) * 100);
+      const scoreOutOf15 = ((correctCount / QUESTIONS_PER_EXAM) * MAX_SCORE).toFixed(2);
+
+      const record = {
+        id: 'att_' + Date.now(),
+        candidateName: examSession.candidateName,
+        attemptNumber: examSession.attemptNumber,
+        status: reason === 'aborted' ? 'aborted' : reason === 'time_up' ? 'time_up' : 'completed',
+        abortReason: abortReasonText || '',
+        correctCount,
+        wrongCount,
+        unansweredCount,
+        totalQuestions: QUESTIONS_PER_EXAM,
+        scorePercent,
+        scoreOutOf15,
+        timeSpentSeconds: elapsedSeconds,
+        completedAt: new Date().toISOString(),
+        reportItems
+      };
+
+      persisted.attempts.push(record);
+      savePersistedState(persisted);
+
+      await exitFullscreenSafe();
+      examSession = null;
+      isTerminatingAbruptly = false;
+
+      renderReportCard(record);
+    }
+
+    /**
+     * =========================================================================
+     * صفحه شروع (دریافت نام، قوانین تمام‌صفحه و نمایش سقف ۳ تلاش)
+     * =========================================================================
+     */
+    function renderStartScreen() {
+      const container = document.getElementById('view-container');
+      const usedAttempts = persisted.attempts.length;
+      const remainingAttempts = Math.max(0, MAX_ATTEMPTS - usedAttempts);
+      const isLocked = remainingAttempts <= 0;
+      const lastName = persisted.attempts.length > 0
+        ? persisted.attempts[persisted.attempts.length - 1].candidateName
+        : '';
+
+      const attemptsHistoryHtml = persisted.attempts.length > 0 ? `
+        <div class="mt-6 pt-5 border-t border-slate-700/60">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              کارنامه‌های ثبت‌شده در این سیستم
+            </h3>
+            <span class="text-xs text-slate-400 tabular-nums">
+              ${toPersianDigits(usedAttempts)} از ${toPersianDigits(MAX_ATTEMPTS)} تلاش
+            </span>
+          </div>
+          <div class="space-y-2.5">
+            ${persisted.attempts.map((att) => {
+              const isAborted = att.status === 'aborted';
+              const displayScore15 = att.scoreOutOf15 !== undefined
+                ? att.scoreOutOf15
+                : ((att.correctCount / (att.totalQuestions || QUESTIONS_PER_EXAM)) * MAX_SCORE).toFixed(2);
+              const badgeClass = isAborted
+                ? 'bg-rose-500/15 text-rose-300 border-rose-400/30'
+                : att.scorePercent >= 60
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
+                  : 'bg-amber-500/15 text-amber-300 border-amber-400/30';
+              const statusText = isAborted
+                ? 'پایان به‌دلیل خروج از صفحه'
+                : att.status === 'time_up'
+                  ? 'پایان زمان'
+                  : 'تکمیل‌شده';
+              return `
+                <div class="glass-sub rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-extrabold text-emerald-300 tabular-nums shrink-0">
+                      #${toPersianDigits(att.attemptNumber)}
+                    </span>
+                    <div>
+                      <div class="text-sm font-bold text-slate-100">${escapeHtml(att.candidateName)}</div>
+                      <div class="text-xs text-slate-400 flex flex-wrap items-center gap-2 mt-1">
+                        <span class="px-2 py-0.5 rounded-md border text-[11px] ${badgeClass}">${statusText}</span>
+                        <span class="tabular-nums text-slate-300">نمره: ${toPersianDigits(displayScore15)} از ۱۵ (${toPersianDigits(att.scorePercent)}٪)</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="openSavedAttempt('${att.id}')"
+                    class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-emerald-600/25 text-emerald-200 border border-slate-600/60 hover:border-emerald-400/50 text-xs font-bold transition cursor-pointer"
+                  >
+                    مشاهده کارنامه
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      container.innerHTML = `
+        <div class="glass-card neon-border rounded-3xl p-5 sm:p-8 max-w-2xl w-full mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              پودمان دوم · آزمون مفهومی و تعاملی
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold tabular-nums ${
+              remainingAttempts > 0
+                ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/30'
+                : 'bg-rose-500/15 text-rose-300 border border-rose-400/30'
+            }">
+              تلاش باقی‌مانده در این سیستم: ${toPersianDigits(remainingAttempts)} از ${toPersianDigits(MAX_ATTEMPTS)}
+            </span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-2">
+            ورود به سامانه آزمون لینوکس
+          </h2>
+
+          <!-- Anti-Cheat Rules Box -->
+          <div class="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-4 mb-6 space-y-2 text-xs sm:text-sm text-amber-100/95">
+            <div class="font-bold text-amber-300 flex items-center gap-2">
+              <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              قوانین امنیتی و تمام‌صفحه:
+            </div>
+            <ul class="list-disc pr-5 space-y-1.5 text-xs text-amber-100/90 leading-relaxed">
+              <li>با زدن دکمه شروع، محیط آزمون در حالت <strong>تمام‌صفحه (Fullscreen)</strong> اجرا می‌شود.</li>
+              <li><strong>خروج از حالت تمام‌صفحه (Esc)</strong>، <strong>تغییر تب مرورگر</strong> یا <strong>خروج از صفحه آزمون</strong> باعث <strong>پایان فوری آزمون و ثبت کارنامه تا همان لحظه</strong> می‌شود.</li>
+              <li>سقف مجاز شرکت در آزمون در این مرورگر/سیستم <strong>${toPersianDigits(MAX_ATTEMPTS)} بار</strong> است.</li>
+            </ul>
+          </div>
+
+          ${isLocked ? `
+            <div class="rounded-2xl bg-rose-500/15 border border-rose-400/35 p-4 text-center text-rose-200 text-sm font-bold">
+              سقف ۳ بار شرکت در آزمون در این سیستم به پایان رسیده است. دکمه شروع قفل شده است؛ می‌توانید کارنامه‌های قبلی خود را بررسی کنید.
+            </div>
+          ` : `
+            <form id="start-quiz-form" onsubmit="handleStartFormSubmit(event)" class="space-y-4">
+              <div>
+                <label for="candidate-name-input" class="block text-sm font-bold text-slate-200 mb-2">
+                  نام و نام خانوادگی داوطلب
+                </label>
+                <input
+                  id="candidate-name-input"
+                  type="text"
+                  required
+                  minlength="2"
+                  maxlength="80"
+                  value="${escapeHtml(lastName)}"
+                  placeholder="نام و نام خانوادگی خود را وارد کنید..."
+                  class="w-full rounded-2xl bg-slate-900/90 border border-slate-600/70 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/30 px-4 py-3.5 text-sm sm:text-base text-white placeholder-slate-500 outline-none transition"
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-500 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-emerald-600/25 hover:shadow-emerald-500/40 active:scale-[0.99] transition flex items-center justify-center gap-2.5 cursor-pointer"
+              >
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                </svg>
+                شروع آزمون تمام‌صفحه (تلاش ${toPersianDigits(usedAttempts + 1)} از ${toPersianDigits(MAX_ATTEMPTS)})
+              </button>
+            </form>
+          `}
+
+          ${attemptsHistoryHtml}
+        </div>
+      `;
+    }
+
+    function handleStartFormSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('candidate-name-input');
+      startExam(input ? input.value : '');
+    }
+
+    /**
+     * =========================================================================
+     * رندر بدنه تعاملی هر یک از ۷ نوع سوال
+     * =========================================================================
+     */
+    function renderQuestionBodyHtml(q, currentAns) {
+      // ۱ و ۵ و ۷: چندگزینه‌ای، سناریو و صحیح/غلط
+      if (q.type === 'mcq' || q.type === 'scenario' || q.type === 'tf') {
+        const scenarioBanner = q.type === 'scenario' && q.scenarioBox ? `
+          <div class="rounded-2xl bg-rose-500/10 border border-rose-400/30 p-3.5 sm:p-4 mb-5 text-xs sm:text-sm text-rose-100 leading-relaxed flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-extrabold text-xs shrink-0">موقعیت</span>
+            <span>${escapeHtml(q.scenarioBox)}</span>
+          </div>
+        ` : '';
+
+        const optionsHtml = q.shuffledOptions.map((opt, idx) => {
+          const isSelected = currentAns === idx;
+          const letter = q.type === 'tf'
+            ? (idx === 0 ? '✓' : '✗')
+            : (['الف', 'ب', 'ج', 'د'][idx] || toPersianDigits(idx + 1));
+
+          return `
+            <button
+              type="button"
+              onclick="selectSingleOption(${idx})"
+              class="option-btn w-full text-right rounded-2xl p-3.5 sm:p-4 border glass-sub flex items-start gap-3 sm:gap-3.5 cursor-pointer ${
+                isSelected ? 'option-selected text-white' : 'text-slate-200'
+              }"
+            >
+              <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${
+                isSelected
+                  ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/40'
+                  : 'bg-slate-800 text-slate-300 border border-slate-600/60'
+              }">
+                ${letter}
+              </span>
+              <span class="text-xs sm:text-base leading-relaxed flex-1 break-words">${escapeHtml(opt.label)}</span>
+              <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 mt-1 ${
+                isSelected ? 'border-emerald-300 bg-emerald-400' : 'border-slate-500'
+              }">
+                ${isSelected ? '<span class="w-2 h-2 rounded-full bg-slate-950"></span>' : ''}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        return `${scenarioBanner}<div class="space-y-2.5 sm:space-y-3">${optionsHtml}</div>`;
+      }
+
+      // ۲: تطبیق و اتصال جفت‌ها (Matching - بهینه‌شده برای لمس موبایل و دسکتاپ)
+      if (q.type === 'matching') {
+        const map = (currentAns && typeof currentAns === 'object') ? currentAns : {};
+        const usedRights = new Set(Object.values(map));
+
+        const leftColumnHtml = q.pairs.map((pair, leftIdx) => {
+          const isFocused = activeInteraction.selectedLeftIdx === leftIdx;
+          const assignedRight = map[leftIdx] || '';
+          return `
+            <div
+              onclick="handleMatchLeftClick(${leftIdx})"
+              class="rounded-2xl p-3.5 border transition cursor-pointer ${
+                isFocused
+                  ? 'chip-active bg-slate-800/90'
+                  : assignedRight
+                    ? 'bg-emerald-500/10 border-emerald-400/35'
+                    : 'glass-sub hover:border-cyan-400/45'
+              }"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(pair.left)}</span>
+                ${assignedRight ? `
+                  <button
+                    type="button"
+                    onclick="event.stopPropagation(); clearMatchPair(${leftIdx})"
+                    class="text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 transition cursor-pointer shrink-0"
+                  >
+                    حذف اتصال
+                  </button>
+                ` : `
+                  <span class="text-[11px] text-cyan-300/90 shrink-0">${isFocused ? 'گزینه مقابل را بزنید' : 'انتخاب'}</span>
+                `}
+              </div>
+              <div class="mt-2 pt-2 border-t border-slate-700/60 text-xs leading-relaxed ${assignedRight ? 'text-emerald-300 font-bold' : 'text-slate-400'}">
+                ${assignedRight ? `متصل به: ${escapeHtml(assignedRight)}` : 'هنوز متصل نشده است'}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const rightColumnHtml = q.shuffledRights.map((rightText, rIdx) => {
+          const isUsed = usedRights.has(rightText);
+          return `
+            <button
+              type="button"
+              onclick="handleMatchRightClick(${rIdx})"
+              class="w-full text-right rounded-2xl p-3.5 border transition flex items-center justify-between gap-2.5 cursor-pointer ${
+                isUsed
+                  ? 'bg-slate-900/50 border-slate-700/50 text-slate-400'
+                  : activeInteraction.selectedLeftIdx !== null
+                    ? 'glass-sub border-cyan-400/50 hover:bg-cyan-500/15 text-cyan-100'
+                    : 'glass-sub hover:border-slate-500 text-slate-200'
+              }"
+            >
+              <span class="text-xs sm:text-sm leading-relaxed flex-1">${escapeHtml(rightText)}</span>
+              <span class="text-[11px] px-2.5 py-1 rounded-lg shrink-0 ${
+                isUsed ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'
+              }">
+                ${isUsed ? 'متصل شد' : 'انتخاب'}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-xl bg-cyan-500/10 border border-cyan-400/25 px-3.5 py-2.5 text-xs text-cyan-200 mb-4 leading-relaxed">
+            راهنمای تعامل: ابتدا یک مورد پایه را لمس/کلیک کنید و سپس گزینه همتای آن را انتخاب نمایید.
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold text-slate-400 mb-1">۱. موارد پایه:</div>
+              ${leftColumnHtml}
+            </div>
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold text-slate-400 mb-1">۲. گزینه‌های همتا:</div>
+              ${rightColumnHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      // ۳: مرتب‌سازی مراحل (Ordering - کشیدن و رها کردن + دکمه‌های لمسی بزرگ بالا/پایین)
+      if (q.type === 'ordering') {
+        const stateObj = (currentAns && Array.isArray(currentAns.order))
+          ? currentAns
+          : { order: q.initialOrder.map((x) => x.origIdx), touched: false };
+
+        const stepsHtml = stateObj.order.map((origIdx, pos) => {
+          const stepText = q.steps[origIdx];
+          return `
+            <div
+              draggable="true"
+              ondragstart="handleStepDragStart(event, ${pos})"
+              ondragover="handleStepDragOver(event)"
+              ondrop="handleStepDrop(event, ${pos})"
+              class="glass-sub rounded-2xl p-3 sm:p-3.5 border border-slate-600/60 hover:border-amber-400/50 flex items-center justify-between gap-2.5 sm:gap-3 cursor-move transition"
+            >
+              <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
+                <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-500/20 border border-amber-400/35 text-amber-300 font-extrabold text-xs flex items-center justify-center shrink-0 tabular-nums mt-0.5 sm:mt-0">
+                  ${toPersianDigits(pos + 1)}
+                </span>
+                <span class="text-xs sm:text-sm text-slate-100 leading-relaxed break-words">${escapeHtml(stepText)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onclick="moveOrderStep(${pos}, -1)"
+                  ${pos === 0 ? 'disabled' : ''}
+                  aria-label="انتقال به بالا"
+                  title="انتقال به بالا"
+                  class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-amber-500/25 active:bg-amber-500/35 disabled:opacity-30 border border-slate-600/60 text-slate-200 flex items-center justify-center transition cursor-pointer"
+                >
+                  ▲
+                </button>
+                <button
+                  type="button"
+                  onclick="moveOrderStep(${pos}, 1)"
+                  ${pos === stateObj.order.length - 1 ? 'disabled' : ''}
+                  aria-label="انتقال به پایین"
+                  title="انتقال به پایین"
+                  class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-amber-500/25 active:bg-amber-500/35 disabled:opacity-30 border border-slate-600/60 text-slate-200 flex items-center justify-center transition cursor-pointer"
+                >
+                  ▼
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-500/10 border border-amber-400/25 px-3.5 py-2.5 text-xs text-amber-200 mb-4 leading-relaxed">
+            <span>گام‌ها را با دکمه‌های ▲ و ▼ (یا کشیدن) به ترتیب صحیح بچینید.</span>
+            <button
+              type="button"
+              onclick="confirmCurrentOrder()"
+              class="px-3 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/40 text-amber-100 font-bold cursor-pointer shrink-0"
+            >
+              ${stateObj.touched ? '✓ ترتیب ثبت شد' : 'تایید همین ترتیب'}
+            </button>
+          </div>
+          <div class="space-y-2.5">
+            ${stepsHtml}
+          </div>
+        `;
+      }
+
+      // ۴: تشریح ساختار و جای‌گذاری تعاملی (Interactive Anatomy / Blanks)
+      if (q.type === 'anatomy') {
+        const slotMap = (currentAns && typeof currentAns === 'object') ? currentAns : {};
+        const usedTokens = new Set(Object.values(slotMap));
+
+        const tokensHtml = q.shuffledBank.map((token, tIdx) => {
+          const isUsed = usedTokens.has(token);
+          const isPicked = activeInteraction.selectedToken === token;
+          return `
+            <button
+              type="button"
+              onclick="handleAnatomyTokenClick(${tIdx})"
+              class="px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition cursor-pointer text-right ${
+                isPicked
+                  ? 'chip-active text-white'
+                  : isUsed
+                    ? 'bg-slate-900/50 border-slate-700/50 text-slate-500'
+                    : 'glass-sub hover:border-emerald-400/50 text-emerald-100'
+              }"
+            >
+              ${escapeHtml(token)}
+            </button>
+          `;
+        }).join('');
+
+        const slotsHtml = q.slots.map((slot, sIdx) => {
+          const val = slotMap[sIdx] || '';
+          return `
+            <div
+              onclick="handleAnatomySlotClick(${sIdx})"
+              class="rounded-2xl p-3.5 border transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+                val
+                  ? 'bg-emerald-500/12 border-emerald-400/40'
+                  : activeInteraction.selectedToken
+                    ? 'glass-sub border-emerald-400/55 border-dashed hover:bg-emerald-500/10'
+                    : 'glass-sub border-slate-600/70 border-dashed'
+              }"
+            >
+              <span class="text-xs sm:text-sm font-extrabold text-slate-200" dir="auto">${escapeHtml(slot.label)}</span>
+              <div class="flex items-center justify-between sm:justify-end gap-2">
+                <span class="text-xs sm:text-sm px-3 py-1.5 rounded-xl leading-relaxed ${
+                  val ? 'bg-emerald-500/20 text-emerald-200 font-bold' : 'bg-slate-800/90 text-slate-400'
+                }">
+                  ${val ? escapeHtml(val) : 'لمس/کلیک برای جای‌گذاری'}
+                </span>
+                ${val ? `
+                  <button
+                    type="button"
+                    onclick="event.stopPropagation(); clearAnatomySlot(${sIdx})"
+                    class="text-xs px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 cursor-pointer shrink-0"
+                  >
+                    ✕
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl bg-slate-950/90 border border-emerald-500/30 px-3.5 py-3 mb-4 text-center font-mono text-xs sm:text-sm text-emerald-300 overflow-x-auto" dir="ltr">
+            ${escapeHtml(q.codeBanner)}
+          </div>
+          <div class="mb-4">
+            <div class="text-xs font-bold text-slate-400 mb-2">۱. یک برچسب مفهومی را از بانک زیر انتخاب کنید:</div>
+            <div class="flex flex-wrap gap-2">
+              ${tokensHtml}
+            </div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-400 mb-2">۲. روی جایگاه متناظر کلیک/لمس کنید تا قرار گیرد:</div>
+            <div class="space-y-2.5">
+              ${slotsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      // ۶: دسته‌بندی در سبدها (Categorize / Bucket Sort)
+      if (q.type === 'categorize') {
+        const bucketMap = (currentAns && typeof currentAns === 'object') ? currentAns : {};
+
+        const itemsHtml = q.shuffledItems.map((item, idx) => {
+          const assignedBucket = bucketMap[idx];
+          return `
+            <div class="glass-sub rounded-2xl p-3.5 border border-slate-600/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span class="text-xs sm:text-sm text-slate-100 leading-relaxed flex-1">${escapeHtml(item.text)}</span>
+              <div class="grid grid-cols-2 sm:flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                ${q.buckets.map((bName, bIdx) => {
+                  const active = assignedBucket === bIdx;
+                  return `
+                    <button
+                      type="button"
+                      onclick="assignItemBucket(${idx}, ${bIdx})"
+                      class="px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer text-center ${
+                        active
+                          ? 'bg-purple-500/30 border-purple-400 text-white shadow-md shadow-purple-500/25'
+                          : 'bg-slate-800/90 border-slate-600/70 text-slate-300 hover:border-purple-400/50'
+                      }"
+                    >
+                      ${escapeHtml(bName)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-xl bg-purple-500/10 border border-purple-400/25 px-3.5 py-2.5 text-xs text-purple-200 mb-4">
+            برای هر عبارت، سبد دسته‌بندی صحیح آن را انتخاب کنید:
+          </div>
+          <div class="space-y-2.5">
+            ${itemsHtml}
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    /**
+     * =========================================================================
+     * کنترلرهای تعامل انواع سوالات
+     * =========================================================================
+     */
+    function selectSingleOption(optionIdx) {
+      if (!examSession || examSession.finished) return;
+      examSession.answers[examSession.currentIndex] = optionIdx;
+      renderExamScreen();
+    }
+
+    // --- Matching Handlers ---
+    function handleMatchLeftClick(leftIdx) {
+      if (!examSession || examSession.finished) return;
+      activeInteraction.selectedLeftIdx = (activeInteraction.selectedLeftIdx === leftIdx) ? null : leftIdx;
+      renderExamScreen();
+    }
+
+    function handleMatchRightClick(rightIdx) {
+      if (!examSession || examSession.finished) return;
+      const q = examSession.questions[examSession.currentIndex];
+      const rightText = q.shuffledRights[rightIdx];
+
+      let targetLeft = activeInteraction.selectedLeftIdx;
+      const currentMap = { ...(examSession.answers[examSession.currentIndex] || {}) };
+
+      if (targetLeft === null) {
+        // اگر کاربر ابتدا گزینه مقابل را زد، اولین مورد خالی را پیدا کن
+        const firstEmpty = q.pairs.findIndex((_, idx) => !currentMap[idx]);
+        if (firstEmpty === -1) {
+          showToast('ابتدا یکی از موارد ستون سمت راست را انتخاب کنید.');
+          return;
+        }
+        targetLeft = firstEmpty;
+      }
+
+      // حذف اتصال قبلی این گزینه اگر به مورد دیگری وصل بوده
+      Object.keys(currentMap).forEach((k) => {
+        if (currentMap[k] === rightText) delete currentMap[k];
+      });
+
+      currentMap[targetLeft] = rightText;
+      examSession.answers[examSession.currentIndex] = currentMap;
+      activeInteraction.selectedLeftIdx = null;
+      renderExamScreen();
+    }
+
+    function clearMatchPair(leftIdx) {
+      if (!examSession || examSession.finished) return;
+      const currentMap = { ...(examSession.answers[examSession.currentIndex] || {}) };
+      delete currentMap[leftIdx];
+      examSession.answers[examSession.currentIndex] = Object.keys(currentMap).length > 0 ? currentMap : null;
+      renderExamScreen();
+    }
+
+    // --- Ordering Handlers ---
+    function moveOrderStep(pos, delta) {
+      if (!examSession || examSession.finished) return;
+      const q = examSession.questions[examSession.currentIndex];
+      const prev = examSession.answers[examSession.currentIndex] || {
+        order: q.initialOrder.map((x) => x.origIdx),
+        touched: false
+      };
+      const nextOrder = prev.order.slice();
+      const targetPos = pos + delta;
+      if (targetPos < 0 || targetPos >= nextOrder.length) return;
+      [nextOrder[pos], nextOrder[targetPos]] = [nextOrder[targetPos], nextOrder[pos]];
+
+      examSession.answers[examSession.currentIndex] = {
+        order: nextOrder,
+        touched: true
+      };
+      renderExamScreen();
+    }
+
+    function confirmCurrentOrder() {
+      if (!examSession || examSession.finished) return;
+      const q = examSession.questions[examSession.currentIndex];
+      const prev = examSession.answers[examSession.currentIndex] || {
+        order: q.initialOrder.map((x) => x.origIdx),
+        touched: false
+      };
+      examSession.answers[examSession.currentIndex] = {
+        order: prev.order.slice(),
+        touched: true
+      };
+      renderExamScreen();
+    }
+
+    function handleStepDragStart(e, pos) {
+      activeInteraction.draggedStepIdx = pos;
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleStepDragOver(e) {
+      e.preventDefault();
+    }
+
+    function handleStepDrop(e, dropPos) {
+      e.preventDefault();
+      const fromPos = activeInteraction.draggedStepIdx;
+      activeInteraction.draggedStepIdx = null;
+      if (fromPos === null || fromPos === dropPos || !examSession || examSession.finished) return;
+
+      const q = examSession.questions[examSession.currentIndex];
+      const prev = examSession.answers[examSession.currentIndex] || {
+        order: q.initialOrder.map((x) => x.origIdx),
+        touched: false
+      };
+      const nextOrder = prev.order.slice();
+      const [moved] = nextOrder.splice(fromPos, 1);
+      nextOrder.splice(dropPos, 0, moved);
+
+      examSession.answers[examSession.currentIndex] = {
+        order: nextOrder,
+        touched: true
+      };
+      renderExamScreen();
+    }
+
+    // --- Anatomy / Fill-in-the-blanks Handlers ---
+    function handleAnatomyTokenClick(tokenIdx) {
+      if (!examSession || examSession.finished) return;
+      const q = examSession.questions[examSession.currentIndex];
+      const token = q.shuffledBank[tokenIdx];
+      activeInteraction.selectedToken = (activeInteraction.selectedToken === token) ? null : token;
+      renderExamScreen();
+    }
+
+    function handleAnatomySlotClick(slotIdx) {
+      if (!examSession || examSession.finished) return;
+      const token = activeInteraction.selectedToken;
+      if (!token) {
+        showToast('ابتدا یکی از برچسب‌های مفهومی را از بانک بالا انتخاب کنید.');
+        return;
+      }
+      const currentMap = { ...(examSession.answers[examSession.currentIndex] || {}) };
+      Object.keys(currentMap).forEach((k) => {
+        if (currentMap[k] === token) delete currentMap[k];
+      });
+      currentMap[slotIdx] = token;
+      examSession.answers[examSession.currentIndex] = currentMap;
+      activeInteraction.selectedToken = null;
+      renderExamScreen();
+    }
+
+    function clearAnatomySlot(slotIdx) {
+      if (!examSession || examSession.finished) return;
+      const currentMap = { ...(examSession.answers[examSession.currentIndex] || {}) };
+      delete currentMap[slotIdx];
+      examSession.answers[examSession.currentIndex] = Object.keys(currentMap).length > 0 ? currentMap : null;
+      renderExamScreen();
+    }
+
+    // --- Categorize Handlers ---
+    function assignItemBucket(itemIdx, bucketIdx) {
+      if (!examSession || examSession.finished) return;
+      const currentMap = { ...(examSession.answers[examSession.currentIndex] || {}) };
+      currentMap[itemIdx] = bucketIdx;
+      examSession.answers[examSession.currentIndex] = currentMap;
+      renderExamScreen();
+    }
+
+    /**
+     * =========================================================================
+     * رندر محیط آزمون فعال (دکمه پایان آزمون در نوار ابزار بالای صفحه قرار دارد)
+     * =========================================================================
+     */
+    function renderExamScreen() {
+      if (!examSession) return;
+      const container = document.getElementById('view-container');
+      const q = examSession.questions[examSession.currentIndex];
+      const currentAns = examSession.answers[examSession.currentIndex];
+      const answeredCount = examSession.questions.filter((item, idx) => isQuestionAnswered(item, examSession.answers[idx])).length;
+      const typeMeta = QUESTION_TYPE_META[q.type] || QUESTION_TYPE_META.mcq;
+
+      const paletteHtml = examSession.questions.map((item, idx) => {
+        const isCurrent = idx === examSession.currentIndex;
+        const isAnswered = isQuestionAnswered(item, examSession.answers[idx]);
+        let btnStyle = 'bg-slate-800/80 text-slate-400 border-slate-700/70 hover:border-slate-500';
+        if (isCurrent) {
+          btnStyle = 'bg-indigo-600 text-white border-indigo-400 ring-2 ring-indigo-400/40 font-extrabold';
+        } else if (isAnswered) {
+          btnStyle = 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45 font-bold';
+        }
+        return `
+          <button
+            type="button"
+            onclick="goToQuestion(${idx})"
+            aria-label="سوال ${idx + 1}"
+            class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border text-xs tabular-nums flex items-center justify-center transition cursor-pointer ${btnStyle}"
+          >
+            ${toPersianDigits(idx + 1)}
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="glass-card neon-border rounded-3xl p-4 sm:p-8 w-full max-w-3xl mx-auto animate-question">
+          <!-- Top Toolbar (Timer + Safe Top Finish Exam Button) -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-700/60">
+            <div>
+              <div class="text-xs text-slate-400">
+                داوطلب: <span class="text-slate-200 font-bold">${escapeHtml(examSession.candidateName)}</span>
+                · تلاش ${toPersianDigits(examSession.attemptNumber)} از ${toPersianDigits(MAX_ATTEMPTS)}
+              </div>
+              <div class="flex items-center gap-2.5 mt-0.5">
+                <span class="text-base sm:text-lg font-extrabold text-white tabular-nums">
+                  سوال ${toPersianDigits(examSession.currentIndex + 1)} از ${toPersianDigits(QUESTIONS_PER_EXAM)}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-800/90 border border-slate-700 text-[11px] sm:text-xs text-slate-300 tabular-nums">
+                  پاسخ‌داده‌شده: ${toPersianDigits(answeredCount)}/${toPersianDigits(QUESTIONS_PER_EXAM)}
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-2">
+              <div id="exam-timer" class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 font-extrabold text-xs sm:text-sm tabular-nums flex items-center gap-1.5">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>${formatClock(examSession.remainingSeconds)}</span>
+              </div>
+
+              <button
+                type="button"
+                onclick="openFinishConfirmModal()"
+                class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 active:bg-rose-500/35 border border-rose-400/40 text-rose-200 hover:text-white font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                پایان آزمون
+              </button>
+            </div>
+          </div>
+
+          <!-- Remaining Time Progress Bar -->
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden mb-5">
+            <div id="time-progress-bar" class="h-full bg-gradient-to-l from-emerald-400 to-cyan-400 transition-all duration-500" style="width: ${(examSession.remainingSeconds / EXAM_DURATION_SECONDS) * 100}%"></div>
+          </div>
+
+          <!-- Question Type & Topic Badges -->
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="px-3 py-1 rounded-lg text-xs font-extrabold border ${typeMeta.badgeClass}">
+              ${typeMeta.icon} ${typeMeta.label}
+            </span>
+            <span class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700">
+              ${escapeHtml(q.categoryLabel)}
+            </span>
+          </div>
+
+          <!-- Prompt -->
+          <h2 class="text-sm sm:text-xl font-bold text-white leading-relaxed mb-5">
+            ${escapeHtml(q.prompt)}
+          </h2>
+
+          <!-- Interactive Question Body -->
+          <div class="mb-6">
+            ${renderQuestionBodyHtml(q, currentAns)}
+          </div>
+
+          <!-- Navigation Controls (Only Prev & Next - No accidental Finish button here!) -->
+          <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2.5 pt-4 border-t border-slate-700/60">
+            <button
+              type="button"
+              onclick="prevQuestion()"
+              ${examSession.currentIndex === 0 ? 'disabled' : ''}
+              class="w-full sm:w-auto justify-center px-4 py-3 rounded-xl border border-slate-600/70 bg-slate-800/80 hover:bg-slate-700/80 disabled:opacity-35 disabled:pointer-events-none text-xs sm:text-sm font-bold text-slate-200 transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+              سوال قبلی
+            </button>
+
+            ${examSession.currentIndex < QUESTIONS_PER_EXAM - 1 ? `
+              <button
+                type="button"
+                onclick="nextQuestion()"
+                class="w-full sm:w-auto justify-center px-5 py-3 rounded-xl border border-indigo-400/45 bg-indigo-600/30 hover:bg-indigo-600/45 text-xs sm:text-sm font-extrabold text-indigo-100 transition flex items-center gap-1.5 cursor-pointer"
+              >
+                سوال بعدی
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+            ` : `
+              <button
+                type="button"
+                onclick="openFinishConfirmModal()"
+                class="w-full sm:w-auto justify-center px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-xs sm:text-sm font-extrabold text-white shadow-lg shadow-emerald-600/25 transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                اتمام و ثبت آزمون
+              </button>
+            `}
+          </div>
+
+          <!-- Question Number Palette -->
+          <div class="mt-6 pt-4 border-t border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-400 mb-2.5">
+              <span>نوار ناوبری ۲۵ سوال:</span>
+              <span class="text-[11px]">سبز: پاسخ‌داده‌شده · آبی: سوال فعلی</span>
+            </div>
+            <div class="grid grid-cols-5 sm:flex sm:flex-wrap gap-1.5">
+              ${paletteHtml}
+            </div>
+          </div>
+        </div>
+      `;
+      updateTimerUI();
+    }
+
+    function goToQuestion(idx) {
+      if (!examSession || examSession.finished) return;
+      if (idx >= 0 && idx < QUESTIONS_PER_EXAM) {
+        examSession.currentIndex = idx;
+        resetActiveInteraction();
+        renderExamScreen();
+      }
+    }
+
+    function prevQuestion() {
+      if (!examSession || examSession.finished) return;
+      if (examSession.currentIndex > 0) {
+        examSession.currentIndex -= 1;
+        resetActiveInteraction();
+        renderExamScreen();
+      }
+    }
+
+    function nextQuestion() {
+      if (!examSession || examSession.finished) return;
+      if (examSession.currentIndex < QUESTIONS_PER_EXAM - 1) {
+        examSession.currentIndex += 1;
+        resetActiveInteraction();
+        renderExamScreen();
+      }
+    }
+
+    /**
+     * صفحه اعلام باطل شدن آزمون به‌دلیل خروج از تمام‌صفحه یا تغییر صفحه
+     */
+    function renderAbortedScreen(record) {
+      const container = document.getElementById('view-container');
+      const remaining = Math.max(0, MAX_ATTEMPTS - persisted.attempts.length);
+
+      container.innerHTML = `
+        <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-xl w-full mx-auto text-center">
+          <div class="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-400/35 text-rose-400 flex items-center justify-center mx-auto mb-5">
+            <svg class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-extrabold text-rose-300 mb-2">
+            آزمون به دلیل خروج از صفحه باطل شد!
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed mb-5">
+            علت: <strong class="text-rose-200">${escapeHtml(record.abortReason || 'خروج از محیط تمام‌صفحه آزمون')}</strong>. این تلاش به عنوان تلاش شماره <strong class="text-white tabular-nums">${toPersianDigits(record.attemptNumber)}</strong> ثبت و کسر شد و باید آزمون را از ابتدا آغاز کنید.
+          </p>
+
+          <div class="glass-sub rounded-2xl p-4 mb-6 text-xs sm:text-sm text-slate-200 flex items-center justify-between">
+            <span>تلاش باقی‌مانده در این سیستم:</span>
+            <span class="font-extrabold text-amber-300 tabular-nums">${toPersianDigits(remaining)} از ${toPersianDigits(MAX_ATTEMPTS)}</span>
+          </div>
+
+          <button
+            type="button"
+            onclick="renderStartScreen()"
+            class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white font-extrabold text-sm sm:text-base shadow-lg transition cursor-pointer"
+          >
+            بازگشت به صفحه شروع
+          </button>
+        </div>
+      `;
+    }
+
+    /**
+     * کارنامه نهایی: نمایش نمره از ۱۵ و درصد + لیست ۲۵ سوال فقط با برچسب درست/غلط/بی‌پاسخ
+     * و پاسخ خود کاربر — بدون هیچ‌گونه نمایش یا راهنمای پاسخ صحیح!
+     */
+    function openSavedAttempt(attemptId) {
+      const found = persisted.attempts.find((a) => a.id === attemptId);
+      if (!found) return;
+      renderReportCard(found);
+    }
+
+    function renderReportCard(record) {
+      const container = document.getElementById('view-container');
+      const remaining = Math.max(0, MAX_ATTEMPTS - persisted.attempts.length);
+      const passed = record.scorePercent >= 60;
+      const isAborted = record.status === 'aborted';
+      const displayScore15 = record.scoreOutOf15 !== undefined
+        ? record.scoreOutOf15
+        : ((record.correctCount / (record.totalQuestions || QUESTIONS_PER_EXAM)) * MAX_SCORE).toFixed(2);
+
+      const abortAlertHtml = isAborted ? `
+        <div class="rounded-2xl bg-rose-500/15 border border-rose-400/40 p-4 mb-6 flex items-start gap-3 text-xs sm:text-sm text-rose-100 leading-relaxed">
+          <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div>
+            <div class="font-extrabold text-rose-300 mb-0.5">هشدار امنیتی: پایان آزمون به دلیل خروج از صفحه</div>
+            <div>
+              علت: <strong>${escapeHtml(record.abortReason || 'خروج از محیط تمام‌صفحه آزمون')}</strong>. پاسخ‌های ثبت‌شده شما تا لحظه خروج محاسبه و در این کارنامه ثبت شده است.
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      const statusBannerText = isAborted
+        ? 'آزمون به دلیل خروج از صفحه متوقف شد و عملکرد شما تا همان لحظه ثبت گردید.'
+        : record.status === 'time_up'
+          ? 'زمان ۳۰ دقیقه‌ای آزمون به پایان رسید و پاسخ‌های شما ثبت شد.'
+          : passed
+            ? 'تبریک! شما حدنصاب قبولی در این آزمون تئوری را کسب کردید.'
+            : 'متأسفانه نمره شما به حدنصاب قبولی (۶۰٪ / ۹ از ۱۵) نرسید.';
+
+      const listHtml = (record.reportItems || []).map((item) => {
+        let badgeText = 'بی‌پاسخ ⚪';
+        let cardStyle = 'bg-slate-800/60 border-slate-700/70';
+        let badgeStyle = 'bg-slate-700/80 text-slate-300 border-slate-600';
+
+        if (item.status === 'correct') {
+          badgeText = 'پاسخ درست ✅';
+          cardStyle = 'bg-emerald-500/10 border-emerald-400/35';
+          badgeStyle = 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40';
+        } else if (item.status === 'wrong') {
+          badgeText = 'پاسخ غلط ❌';
+          cardStyle = 'bg-rose-500/10 border-rose-400/35';
+          badgeStyle = 'bg-rose-500/20 text-rose-300 border-rose-400/40';
+        }
+
+        return `
+          <div class="rounded-2xl border p-3.5 sm:p-4 transition ${cardStyle}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-900/80 border border-slate-700 text-xs font-extrabold text-slate-200 tabular-nums">
+                  سوال ${toPersianDigits(item.number)}
+                </span>
+                <span class="text-[11px] text-slate-400 font-semibold">${escapeHtml(item.typeLabel)}</span>
+              </div>
+              <span class="px-3 py-1 rounded-xl border text-xs font-extrabold ${badgeStyle}">
+                ${badgeText}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-100 leading-relaxed mb-2">
+              ${escapeHtml(item.prompt)}
+            </p>
+            <div class="text-xs text-slate-300 bg-slate-950/50 rounded-xl px-3 py-2 border border-slate-800/80 leading-relaxed break-words">
+              <span class="text-slate-400 font-semibold">پاسخ ثبت‌شده شما: </span>
+              <span>${escapeHtml(item.userAnswerSummary)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="glass-card neon-border rounded-3xl p-4 sm:p-8 max-w-4xl w-full mx-auto">
+          ${abortAlertHtml}
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-700/60">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-400/25">
+                  کارنامه نهایی · تلاش ${toPersianDigits(record.attemptNumber)} از ${toPersianDigits(MAX_ATTEMPTS)}
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${
+                  passed
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35'
+                    : 'bg-rose-500/15 text-rose-300 border-rose-400/35'
+                }">
+                  ${passed ? 'وضعیت: قبول' : 'وضعیت: مردود'}
+                </span>
+              </div>
+              <h2 class="text-lg sm:text-2xl font-extrabold text-white">
+                کارنامه داوطلب: ${escapeHtml(record.candidateName)}
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">${statusBannerText}</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3">
+              <div class="text-center rounded-2xl px-4 py-3 border ${
+                passed
+                  ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
+                  : 'bg-amber-500/15 border-amber-400/35 text-amber-300'
+              }">
+                <div class="text-[11px] font-semibold opacity-90">نمره از ۱۵</div>
+                <div class="text-xl sm:text-2xl font-extrabold tabular-nums mt-0.5">${toPersianDigits(displayScore15)}</div>
+              </div>
+              <div class="text-center rounded-2xl px-4 py-3 border bg-cyan-500/15 border-cyan-400/35 text-cyan-300">
+                <div class="text-[11px] font-semibold opacity-90">درصد کل</div>
+                <div class="text-xl sm:text-2xl font-extrabold tabular-nums mt-0.5">${toPersianDigits(record.scorePercent)}٪</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary Stats -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-7">
+            <div class="glass-sub rounded-2xl p-3 sm:p-3.5 text-center">
+              <div class="text-xs text-slate-400 mb-1">پاسخ درست ✅</div>
+              <div class="text-lg sm:text-xl font-extrabold text-emerald-400 tabular-nums">${toPersianDigits(record.correctCount)}</div>
+            </div>
+            <div class="glass-sub rounded-2xl p-3 sm:p-3.5 text-center">
+              <div class="text-xs text-slate-400 mb-1">پاسخ غلط ❌</div>
+              <div class="text-lg sm:text-xl font-extrabold text-rose-400 tabular-nums">${toPersianDigits(record.wrongCount)}</div>
+            </div>
+            <div class="glass-sub rounded-2xl p-3 sm:p-3.5 text-center">
+              <div class="text-xs text-slate-400 mb-1">بی‌پاسخ ⚪</div>
+              <div class="text-lg sm:text-xl font-extrabold text-slate-300 tabular-nums">${toPersianDigits(record.unansweredCount)}</div>
+            </div>
+            <div class="glass-sub rounded-2xl p-3 sm:p-3.5 text-center">
+              <div class="text-xs text-slate-400 mb-1">زمان مصرف‌شده</div>
+              <div class="text-xs sm:text-base font-extrabold text-cyan-300 tabular-nums mt-1">${formatDurationReadable(record.timeSpentSeconds)}</div>
+            </div>
+          </div>
+
+          <!-- Detailed 25 Questions Status (Without Correct Answers) -->
+          <div class="mb-7">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-extrabold text-slate-200">
+                وضعیت پاسخ‌های شما در ۲۵ سوال این آزمون
+              </h3>
+              <span class="text-[11px] text-slate-400">
+                طبق قوانین آزمون، پاسخ صحیح نمایش داده نمی‌شود
+              </span>
+            </div>
+            <div class="space-y-2.5 sm:space-y-3 max-h-[55vh] overflow-y-auto pl-1">
+              ${listHtml}
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-700/60">
+            <span class="text-xs text-slate-400 tabular-nums text-center sm:text-right">
+              تلاش باقی‌مانده در این سیستم: ${toPersianDigits(remaining)} از ${toPersianDigits(MAX_ATTEMPTS)}
+            </span>
+            <button
+              type="button"
+              onclick="renderStartScreen()"
+              class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white font-extrabold text-sm shadow-lg transition cursor-pointer"
+            >
+              بازگشت به صفحه شروع
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // مقداردهی اولیه صفحه
+    renderStartScreen();
+  </script>
+</body>
+</html>
